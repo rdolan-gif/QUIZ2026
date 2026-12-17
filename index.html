@@ -77,6 +77,8 @@ input{font:inherit;font-size:16px}
 .oC{background:var(--C)}.oC .L{color:var(--C)}.oD{background:var(--D)}.oD .L{color:var(--D)}
 .opts.two .opt{justify-content:center;font-size:1.7em;font-family:'Paytone One';min-height:2.6em}
 .opt.dim{opacity:.22}.opt.win{transform:scale(1.03);box-shadow:0 0 0 .18em #fff}
+.mo{font-family:'Paytone One';color:var(--acc);letter-spacing:.18em;text-transform:uppercase;font-size:1.05em;margin-bottom:-.4em}
+.anim .mo{animation:pop .5s both}
 .bignum{font-size:3.2em;color:var(--acc);text-align:center}
 .paper{background:#fff;color:#141833;border-radius:.6em;padding:1em 1.3em}
 .paper small{color:#D7263D;font-weight:900;letter-spacing:.12em;font-size:.65em}
@@ -279,7 +281,7 @@ const TH={
  r7:{bg:'#111111',title:'#C2410C',panel:'#2A2A2A',acc:'#FFBA08',acci:'#111111',ic:'bolt'}
 };
 const mc=(q,o,a,f,x={})=>Object.assign({k:'choice',y:'abcd',q,o,a,f},x);
-const hl=(q,num,a,ans,f)=>({k:'choice',y:'hl',q,num,o:['Higher \u25B2','Lower \u25BC'],a:a==='higher'?0:1,ans,f});
+const hl=(q,num,a,ans,f,x={})=>Object.assign({k:'choice',y:'hl',q,num,o:['Higher \u25B2','Lower \u25BC'],a:a==='higher'?0:1,ans,f},x);
 const rf=(q,a,f)=>({k:'choice',y:'rf',q,o:['Real','Fake'],a:a==='real'?0:1,f});
 const ly=(song,lines,ans)=>({k:'text',song,q:lines,ans,f:'The next line is \u201c'+ans+'\u201d.',t:30});
 const pic=i=>({k:'pic',pi:i});
@@ -296,21 +298,22 @@ const ROUNDS=[
  mc('How many points or sides does a snowflake usually have?',['Four','Five','Six','Eight'],2,'Six. Water molecules freeze into a hexagonal pattern, so snowflakes grow six arms.'),
  mc('Prince Albert helped make Christmas trees popular in Britain. Which country did the tradition come from?',['Germany','Austria','Russia','Switzerland'],0,'Germany. A picture of Victoria and Albert\u2019s family tree in the 1840s made it the fashion.')
 ]},
-{key:'r2',n:2,title:'What the Hell Happened?',sub:'The 2026 recap: multiple choice, then Higher or Lower, then Real or Fake headlines.',t:20,wheel:true,qs:[
- mc('In January, US forces captured the president of which country and flew him to New York to face charges?',['Cuba','Venezuela','Nicaragua','Colombia'],1,'Venezuela. Nicol\u00e1s Maduro and his wife pleaded not guilty to drug and weapons charges in a New York court.'),
- mc('Punch, a baby monkey at a zoo in Japan, carried a cuddly toy everywhere. What animal was the toy?',['A gorilla','A giraffe','An orangutan','A teddy bear'],2,'An orangutan from IKEA. Fans nicknamed it \u201cOran-mama\u201d, and the toys sold out in several countries.'),
- mc('On 28 February, the US and Israel launched a major military campaign against which country?',['Iraq','Syria','Iran','Yemen'],2,'Iran. The strikes killed the country\u2019s Supreme Leader, Ali Khamenei, and the conflict spread across the region.'),
- mc('In June, who became the world\u2019s first trillionaire?',['Jeff Bezos','Elon Musk','Mark Zuckerberg','Jensen Huang'],1,'Elon Musk, when his rocket and AI company SpaceX went public.'),
- mc('In July, who replaced Keir Starmer as UK prime minister?',['Wes Streeting','Angela Rayner','Andy Burnham','Ed Miliband'],2,'Andy Burnham, the former Mayor of Greater Manchester \u2013 the seventh prime minister since 2016.'),
- mc('Spain saw a total solar eclipse on 12 August. In Britain it was the best eclipse since which year?',['1987','1999','2005','2015'],1,'1999. Over 90% of the sun was covered in Britain, and it was Spain\u2019s first total eclipse in over a century.'),
- mc('Earlier this month, who replaced Benjamin Netanyahu as Israel\u2019s prime minister?',['Yair Lapid','Gadi Eisenkot','Benny Gantz','Naftali Bennett'],1,'Gadi Eisenkot, a former army chief, after winning a vote in parliament on 10 December. Yair Lapid became his foreign minister.'),
- mc('Who was crowned King of the Jungle on I\u2019m a Celebrity this month?',['Leigh Francis','Chloe Burrows','Wayne Rooney','Angryginge'],2,'Wayne Rooney, beating Chloe Burrows in the final. He now has bragging rights over his wife Coleen, who came second in 2024.'),
- hl('The Artemis II astronauts travelled further from Earth than any humans ever. Was it HIGHER or LOWER than\u2026','200,000 miles','higher','252,756 miles','Higher! They beat Apollo 13\u2019s distance record, which had stood since 1970.'),
- hl('Harry Kane won the Ballon d\u2019Or and Sports Personality of the Year. In 2026, did he score HIGHER or LOWER than\u2026','60 goals','higher','73 goals','Higher! 73 goals in 65 games for club and country. He\u2019s the first Englishman to win the Ballon d\u2019Or since Michael Owen.'),
- rf('Thieves steal an entire lorry of KitKats; KitKat praises their \u201cexceptional taste\u201d','real','REAL. Over 400,000 F1-themed bars vanished between Italy and Poland, and KitKat joked about the thieves\u2019 taste.'),
+{key:'r2',n:2,title:'What the Hell Happened?',sub:'2026, month by month \u2013 then a quick-fire round of Real or Fake headlines.',t:20,wheel:true,qs:[
+ mc('US forces captured the president of which country and flew him to New York to face charges?',['Cuba','Venezuela','Nicaragua','Colombia'],1,'Venezuela. Nicol\u00e1s Maduro and his wife pleaded not guilty to drug and weapons charges in a New York court.',{mo:'January'}),
+ mc('Punch, a baby monkey at a zoo in Japan, carried a cuddly toy everywhere. What animal was the toy?',['A gorilla','A giraffe','An orangutan','A teddy bear'],2,'An orangutan from IKEA. Fans nicknamed it \u201cOran-mama\u201d, and the toys sold out in several countries.',{mo:'February'}),
+ mc('Who headlined the Super Bowl half-time show?',['Taylor Swift','Beyonc\u00e9','Bad Bunny','Drake'],2,'Bad Bunny \u2013 the Puerto Rican superstar also made history at the Grammys this year.',{mo:'February'}),
+ mc('The US and Israel launched a major military campaign against which country?',['Iraq','Syria','Iran','Yemen'],2,'Iran. The strikes killed the country\u2019s Supreme Leader, Ali Khamenei, and the conflict spread across the region.',{mo:'February'}),
+ mc('Which film won Best Animated Feature at the Oscars, with its song \u201cGolden\u201d becoming the first K-pop song to win an Oscar?',['Zootopia 2','KPop Demon Hunters','Elio','Arco'],1,'KPop Demon Hunters. On the same night, Jessie Buckley became the first Irish winner of Best Actress, for Hamnet.',{mo:'March'}),
+ hl('The Artemis II astronauts travelled further from Earth than any humans ever. Was it HIGHER or LOWER than\u2026','200,000 miles','higher','252,756 miles','Higher! They beat Apollo 13\u2019s distance record, which had stood since 1970.',{mo:'April'}),
+ mc('Keir Starmer resigned in the summer. Who replaced him as prime minister?',['Wes Streeting','Angela Rayner','Andy Burnham','Ed Miliband'],2,'Andy Burnham, the former Mayor of Greater Manchester \u2013 the seventh prime minister since 2016.',{mo:'July'}),
+ mc('Taylor Swift married Travis Kelce at Madison Square Garden. Who officiated the wedding?',['Ed Sheeran','Adam Sandler','Jimmy Fallon','Selena Gomez'],1,'Adam Sandler! There were no bridesmaids or groomsmen \u2013 Swift\u2019s brother Austin was her \u201cman of honor\u201d.',{mo:'July'}),
+ mc('Spain saw a total solar eclipse. In Britain it was the best eclipse since which year?',['1987','1999','2005','2015'],1,'1999. Over 90% of the sun was covered in Britain, and it was Spain\u2019s first total eclipse in over a century.',{mo:'August'}),
+ hl('Harry Kane won the Ballon d\u2019Or. In 2026, did he score HIGHER or LOWER than\u2026','60 goals','higher','73 goals','Higher! 73 goals in 65 games for club and country. He\u2019s the first Englishman to win the Ballon d\u2019Or since Michael Owen.',{mo:'October'}),
+ hl('A week before launch, had GTA VI sold HIGHER or LOWER than\u2026','7 million pre-orders','higher','About 12 million','Higher! Around 12.1 million pre-orders, worth about $1.18 billion. It finally launched on 19 November.',{mo:'November'}),
+ hl('Princess Diana\u2019s famous \u201crevenge dress\u201d went up for auction. Did it sell for HIGHER or LOWER than\u2026','\u00a31 million','higher','\u00a34.45 million','Higher! A world record for any piece of clothing, beating Marilyn Monroe\u2019s \u201cHappy Birthday, Mr President\u201d dress. Diana sold it for charity in 1997 for about \u00a339,000.',{mo:'December'}),
  rf('IKEA launches flat-pack mum after monkey craze; buyers report spare arms','fake','FAKE. But IKEA did donate extra orangutan toys to Punch\u2019s zoo.'),
+ rf('Thieves steal an entire lorry of KitKats; KitKat praises their \u201cexceptional taste\u201d','real','REAL. Over 400,000 F1-themed bars vanished between Italy and Poland, and KitKat joked about the thieves\u2019 taste.'),
  rf('Two horses board Detroit city bus as \u201cservice animals\u201d; drivers sent for retraining','real','REAL. The driver let them on for a video in November, and the city announced extra training for its drivers.'),
- rf('Leaked memo from UK diplomat calls Trump \u201cmore angry bird than lame duck\u201d','real','REAL. The leaked note emerged this month, and Downing Street launched an inquiry into the leak.'),
  rf('Elf on the Shelf banned from primary schools after parents complain of \u201csurveillance\u201d','fake','FAKE. The elves remain free to keep watch this Christmas.')
 ]},
 {key:'r3',n:3,title:'The Music Round',sub:'Finish the carols by typing the next line, then four questions on the year in music.',t:20,qs:[
@@ -548,7 +551,7 @@ function phoneState(){
  if((S.screen==='q'||S.screen==='reveal')&&q){
   const id=curId();
   st.q={id,k:q.k,y:q.y||'',o:q.o||[],d:dur(r,q),ph:S.screen==='q'?S.phase:'rev',ff:!!r.ff,n:S.qi+1,lock:q.k==='pic'||!!r.ff,pl:q.plain?1:0};
-  st.q.t=(q.k==='text'?(q.plain?q.q:'Finish the lyric:\n'+q.q):q.k==='pic'?'Who\u2019s behind the tiles?':(q.y==='hl'?q.q+' '+q.num+'?':q.q)).slice(0,320);
+  st.q.t=((q.mo?q.mo.toUpperCase()+': ':'')+(q.k==='text'?(q.plain?q.q:'Finish the lyric:\n'+q.q):q.k==='pic'?'Who\u2019s behind the tiles?':(q.y==='hl'?q.q+' '+q.num+'?':q.q))).slice(0,320);
   if(q.k==='pic'){st.q.tl=S.tiles;const bz=S.bz?.[id];st.q.bz=[bz?.cur||'',bz?.frozen||'']}
   if(S.screen==='reveal'){const rv={};S.order.forEach(p=>rv[p]=[S.ok[id]?.[p]?1:0,pts(id,p)]);st.rv={a:(q.k==='choice'?q.o[q.a]:q.k==='text'?q.ans:(S.picAns[q.pi]||'').split('/')[0]).slice(0,80),r:rv}}
  }
@@ -708,7 +711,8 @@ function optsHTML(q,rev){
 }
 function qBody(r,q,rev){
  const i=S.qi;
- let h=`<div class="qrow"><div class="badge">Q${i+1}</div>`;
+ let h=q.mo?`<div class="mo">${esc(q.mo)}</div>`:'';
+ h+=`<div class="qrow"><div class="badge">Q${i+1}</div>`;
  if(q.k==='choice'&&q.y!=='rf')h+=`<div class="qtext" style="flex:1;white-space:pre-line">${esc(q.q)}</div>`;
  else if(q.k==='text'&&q.plain)h+=`<div class="qtext" style="flex:1;white-space:pre-line">${esc(q.q)}</div>`;
  else if(q.k==='text')h+=`<div style="flex:1"><div class="qtext">Finish the lyric</div><div class="song">${esc(q.song)}</div></div>`;
