@@ -43,6 +43,33 @@ input{font:inherit;font-size:16px}
 .bigw.won .bwt{animation:bwpulse .6s ease 2}
 @keyframes bwpulse{50%{transform:scale(1.12)}}
 .wheels3 svg{width:64px;height:64px}
+/* screen transitions */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.75s;mix-blend-mode:normal}
+html[data-tx=iris]::view-transition-old(root){animation:txShrink .8s cubic-bezier(.6,0,.3,1) both}
+html[data-tx=iris]::view-transition-new(root){animation:txIris .85s cubic-bezier(.7,0,.2,1) both}
+@keyframes txIris{from{clip-path:circle(0% at 50% 55%);filter:brightness(1.8)}60%{filter:brightness(1.15)}to{clip-path:circle(75% at 50% 55%);filter:none}}
+@keyframes txShrink{to{transform:scale(.86) rotate(-2deg);filter:brightness(.35) blur(5px)}}
+html[data-tx=slide]::view-transition-old(root){animation:txOutL .55s cubic-bezier(.6,0,.4,1) both}
+html[data-tx=slide]::view-transition-new(root){animation:txInR .6s cubic-bezier(.2,.9,.3,1.05) both}
+@keyframes txOutL{to{transform:translateX(-35%) scale(.92);opacity:0}}
+@keyframes txInR{from{transform:translateX(60%) scale(.95);opacity:0}}
+html[data-tx=zoom]::view-transition-old(root){animation:txBlur .45s ease both}
+html[data-tx=zoom]::view-transition-new(root){animation:txPunch .55s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes txBlur{to{opacity:0;filter:blur(10px) brightness(1.6);transform:scale(1.04)}}
+@keyframes txPunch{from{opacity:0;transform:scale(1.18)}}
+html[data-tx=rise]::view-transition-old(root){animation:txUp .55s cubic-bezier(.6,0,.4,1) both}
+html[data-tx=rise]::view-transition-new(root){animation:txFromDown .65s cubic-bezier(.2,.9,.3,1) both}
+@keyframes txUp{to{transform:translateY(-25%);opacity:0}}
+@keyframes txFromDown{from{transform:translateY(35%);opacity:0}}
+html[data-tx=wipe]::view-transition-old(root){animation:txDim .7s ease both}
+html[data-tx=wipe]::view-transition-new(root){animation:txWipe .7s cubic-bezier(.7,0,.25,1) both}
+@keyframes txWipe{from{clip-path:polygon(0 0,0 0,-25% 100%,-25% 100%)}to{clip-path:polygon(0 0,125% 0,100% 100%,-25% 100%)}}
+@keyframes txDim{to{filter:brightness(.5);transform:translateX(6%)}}
+html[data-tx=doors]::view-transition-old(root){animation:txDim2 .8s ease both}
+html[data-tx=doors]::view-transition-new(root){animation:txDoors .8s cubic-bezier(.7,0,.25,1) both}
+@keyframes txDoors{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
+@keyframes txDim2{to{filter:brightness(.35) blur(3px);transform:scale(.95)}}
+
 .top .lab{font-family:Bungee,Nunito,sans-serif;letter-spacing:.06em}
 .xmas{font-family:'Mountains of Christmas','Luckiest Guy',serif!important;font-weight:700!important;letter-spacing:0!important;font-size:3.6em!important}
 /* logo */
@@ -818,9 +845,30 @@ function boardHTML(withRound){
 }
 
 let pendingRender=false,hostSetup=false;
+let txLast='';
+function txType(prev,nx){
+ const [pv,pr]=prev.split('|'),[nv,nr]=nx.split('|');
+ if(nv==='intro'||nv==='final'||nv==='half')return 'iris';
+ if(nv==='reveal'&&pv==='q')return 'zoom';
+ if(nv==='q'&&(pv==='q'||pv==='reveal')&&pr===nr)return 'slide';
+ if(nv==='q'&&pv==='intro')return 'rise';
+ if(nv==='end')return 'doors';
+ return 'wipe';
+}
+function txWhoosh(kind){const c=ac();if(!c)return;try{const t=c.currentTime,n=Math.floor(c.sampleRate*.7),b=c.createBuffer(1,n,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++){const x=i/n;d[i]=(Math.random()*2-1)*Math.sin(Math.PI*x)*.9}
+ const src=c.createBufferSource(),fl=c.createBiquadFilter(),g=c.createGain();src.buffer=b;fl.type='bandpass';fl.Q.value=1.2;fl.frequency.setValueAtTime(kind==='slide'?900:300,t);fl.frequency.exponentialRampToValueAtTime(kind==='slide'?2600:3200,t+.6);g.gain.value=kind==='slide'?.12:.2;src.connect(fl).connect(g).connect(c.destination);src.start(t)}catch(e){}}
 function renderTV(){
  if(role!=='host')return;
  if(spinning){pendingRender=true;return}
+ const nk=S.screen+'|'+S.r+'|'+S.qi;
+ if(txLast&&nk!==txLast&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+  const ty=txType(txLast,nk);txLast=nk;document.documentElement.dataset.tx=ty;
+  txWhoosh(ty);
+  try{document.startViewTransition(()=>renderTVNow());return}catch(e){}
+ }
+ txLast=nk;renderTVNow();
+}
+function renderTVNow(){
  const tv=$('#tv'),r=curR();
  const k=['intro','q','reveal','end'].includes(S.screen)&&r?r.key:'base';
  applyTheme(k);
