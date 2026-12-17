@@ -130,11 +130,11 @@ input{font:inherit;font-size:16px}
 .brow .s{font-family:'Paytone One';font-size:1.3em;color:var(--acc)}
 .brow .bfill{height:.35em;background:var(--acc);border-radius:1em;grid-column:2/4;transition:width .8s}
 .lobby{display:grid;grid-template-columns:1.3fr 1fr;gap:2em;flex:1;align-items:start;overflow-y:auto;min-height:0;padding-right:.4em}
-.lobby h1{font-size:2.3em;margin:.1em 0 .3em}
+.lobby h1{font-size:2em;margin:0 0 .3em}
 .joinbox{display:flex;gap:1.1em;align-items:center;background:rgba(255,255,255,.08);border-radius:.8em;padding:.8em;margin-bottom:.7em;box-shadow:0 .22em 0 rgba(0,0,0,.3)}
 #qr{background:#fff;padding:.35em;border-radius:.4em;flex:none;width:7.5em;height:7.5em}#qr img,#qr canvas{width:100%!important;height:100%!important;display:block}
 .jurl{font-weight:900;font-size:1.05em;word-break:break-all}.jcode{font-family:'Paytone One';font-size:2.6em;letter-spacing:.12em;color:var(--acc);line-height:1}
-.steps{display:flex;flex-direction:column;gap:.5em;font-size:.9em}
+.steps{display:flex;flex-direction:column;gap:.4em;font-size:.82em}
 .steps div{background:rgba(255,255,255,.08);padding:.6em .9em;border-radius:.6em}
 .steps b{color:var(--acc)}
 .addp{display:flex;gap:.5em;margin-top:.6em}
@@ -746,7 +746,7 @@ function boardHTML(withRound){
  return `<div class="board">${rk.map((p,i)=>`<div class="brow"><span>${i+1}</span><span style="display:flex;gap:.6em;align-items:center">${avatar(p).replace('margin-left:-.45em','')}${esc(name(p))}${withRound?` <small class="hint">+${roundPts(withRound,p)} this round</small>`:''}</span><span class="s">${total(p)}</span><span class="bfill" style="width:${Math.max(2,total(p)/max*100)}%"></span></div>`).join('')||'<p class="hint">No players yet.</p>'}</div>`;
 }
 
-let pendingRender=false;
+let pendingRender=false,hostSetup=false;
 function renderTV(){
  if(role!=='host')return;
  if(spinning){pendingRender=true;return}
@@ -760,14 +760,15 @@ function renderTV(){
    <div class="joinbox"><div id="qr"></div><div><span class="hint">Scan the code, or go to</span><div class="jurl">${esc(location.host+location.pathname)}</div><span class="hint">and enter the room code</span><div class="jcode">${esc(hostCode)}</div></div></div>
    <div class="steps"><div><b>1.</b> Share this screen on your video call, with sound, for anyone joining remotely.</div>
    <div><b>2.</b> Players join on their phones \u2013 no account needed. Their names pop up on the right. Then press <b>Start</b>.</div></div>
-   <div class="ctrl" style="margin-top:1.2em"><button class="btn" data-a="next">Start the quiz</button><button class="btn ghost" data-a="newgame">Start a new game</button></div><p class="hint">Space or \u2192 moves the quiz on. S shows the scores.</p></div>
+   <div class="ctrl" style="margin-top:.8em"><button class="btn" data-a="next">Start the quiz</button><button class="btn ghost" data-a="newgame">Start a new game</button></div><p class="hint">Space or \u2192 moves the quiz on. S shows the scores.</p></div>
    <div><h3 style="font-size:1.3em;margin-bottom:.5em">Players</h3><div class="chips" id="lobbyChips">${lobbyChips()}</div>
    <div class="addp"><input id="addName" placeholder="Add a player without a phone" maxlength="20"><button class="btn ghost" data-a="add">Add</button></div>
    <p class="hint" style="margin:.5em 0 0">Click a name to hear their buzzer.</p><div class="ctrl" style="margin-top:.5em"><span class="hint">Buzzers play on the TV:</span>${[['ff','Fastest Finger & pictures'],['all','Every answer'],['off','Off']].map(([k,t])=>`<button class="btn ${(S.snd||'ff')===k?'':'ghost'}" data-snd="${k}" style="font-size:.7em;padding:.4em .7em">${t}</button>`).join('')}</div>
+   ${hostSetup?`<div class="ctrl" style="margin-top:1em"><button class="btn ghost" data-a="setup">Hide host setup</button><span class="hint">Close this before the TV goes on!</span></div>
    <h3 style="font-size:1.3em;margin:1.2em 0 .2em">Pictures for Round 6</h3><p class="hint" style="margin:0">Pictures stay on this computer. Separate answers you\u2019ll accept with a slash, e.g. Punch / monkey.</p>
    <div class="pics4">${[0,1,2,3].map(i=>`<div class="picslot"><div class="th">${pics[i]?`<img src="${pics[i]}" alt="">`:'Pic '+(i+1)}</div><div><label>Choose picture ${i+1}<input type="file" accept="image/*" data-pic="${i}" class="hide"></label><input type="text" id="pa${i}" data-pa="${i}" placeholder="Answer" value="${esc(S.picAns[i])}" maxlength="80"></div></div>`).join('')}</div>
    <h3 style="font-size:1.3em;margin:1em 0 .2em">Your own buzzer sounds</h3><p class="hint" style="margin:0">Add short sound files from this computer. Players can pick them on their phones, and they play through the TV.</p>
-   <div class="pics4">${CKEYS.map((k,i)=>`<div class="picslot"><button class="th" data-play-c="${k}" title="Play" style="color:#fff">${csnd[i]?'\u25B6':'\u2014'}</button><div><label>${csnd[i]?'Replace':'Choose'} sound ${i+1}<input type="file" accept="audio/*" data-cs="${i}" class="hide"></label><input type="text" data-csn="${i}" placeholder="Name, e.g. Grandad laughing" value="${esc(S.csn?.[i]||'')}" maxlength="24"></div></div>`).join('')}</div></div></div>`;
+   <div class="pics4">${CKEYS.map((k,i)=>`<div class="picslot"><button class="th" data-play-c="${k}" title="Play" style="color:#fff">${csnd[i]?'\u25B6':'\u2014'}</button><div><label>${csnd[i]?'Replace':'Choose'} sound ${i+1}<input type="file" accept="audio/*" data-cs="${i}" class="hide"></label><input type="text" data-csn="${i}" placeholder="Name, e.g. Grandad laughing" value="${esc(S.csn?.[i]||'')}" maxlength="24"></div></div>`).join('')}</div>`:`<div class="ctrl" style="margin-top:1.2em"><button class="btn ghost" data-a="setup">Host setup: pictures and sounds</button></div>`}</div></div>`;
  }
  if(S.screen==='hub'){
   const tiles=RUN.map(k=>{if(k==='half')return `<button class="rt ${S.done.half?'done':''}" style="background:#FF8C42" data-go="half"><b>Half-time</b><small>${S.done.half?'Done \u2714':'Scores and the forfeit wheel'}</small></button>`;
@@ -902,6 +903,7 @@ $('#tv').addEventListener('click',e=>{
   case 'wheels':ov='wheels';oRes='';oFor=null;renderTV();break;
   case 'cheatSpin':ov='wheels';ovTab='forfeit';oRes='';oFor=b.dataset.p;renderTV();break;
   case 'closeov':closeOv();break;
+  case 'setup':hostSetup=!hostSetup;renderTV();break;
   case 'close':closeQ();break;
   case 'right':judge(true);break;
   case 'wrong':judge(false);break;
