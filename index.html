@@ -88,6 +88,14 @@ input{font:inherit;font-size:16px}
 .bar{height:.55em;background:rgba(255,255,255,.15);border-radius:1em;overflow:hidden;flex:none}
 .bar i{display:block;height:100%;background:var(--acc);width:100%}
 .chips{display:flex;gap:.5em;flex-wrap:wrap;align-items:center}
+.pbars{display:flex;flex-direction:column;gap:.55em}
+.pbar{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:.8em;width:100%;padding:.55em 1em;border-radius:.7em;background:var(--pc);color:#fff;box-shadow:0 .25em 0 rgba(0,0,0,.3)}
+.pbar.nw{animation:pbin .5s cubic-bezier(.2,1.4,.4,1) both}
+.pbar.off{opacity:.45}
+.pbn{font-family:'Paytone One';font-size:1.35em;text-shadow:0 .08em 0 rgba(0,0,0,.25);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pbar small{font-weight:800;opacity:.9;font-size:.75em}
+.pdot{width:.7em;height:.7em;border-radius:50%;background:#7CFC9A;box-shadow:0 0 .5em #7CFC9A;flex:none}.pbar.off .pdot{background:#aaa;box-shadow:none}
+@keyframes pbin{from{transform:translateX(2em) scale(.9);opacity:0}}
 .chip{padding:.35em .85em;border-radius:2em;background:rgba(255,255,255,.12);font-weight:900;font-size:.8em;display:inline-flex;gap:.4em;align-items:center}
 .chip.in{background:var(--acc);color:var(--acci)}
 .chip.off{opacity:.45}
@@ -569,7 +577,7 @@ function hostPeers(ch){
   now.add(pid);
   const sk=SKEYS.includes(pr.snd)||pr.snd==='own'||(CKEYS.includes(pr.snd)&&csnd[+pr.snd[1]])?pr.snd:'ding';
   if(pr.pv&&pr.pv!==lastPv[pid]){const first=!(pid in lastPv);lastPv[pid]=pr.pv;const k=String(pr.pv).split('|')[0];if(!first&&['lobby','hub'].includes(S.screen)&&CKEYS.includes(k))playSnd(k)}
-  if(!S.players[pid]){S.players[pid]={name:nm,jok:1,snd:sk};S.order.push(pid);changed=true}
+  if(!S.players[pid]){S.players[pid]={name:nm,jok:1,snd:sk,c:pickCol()};S.order.push(pid);changed=true}
   else{if(S.players[pid].name!==nm){S.players[pid].name=nm;changed=true}if(S.players[pid].snd!==sk){S.players[pid].snd=sk;changed=true}}
   const a=pr.a;
   if(a&&a.q===id&&S.screen==='q'&&S.phase==='open'&&q){
@@ -672,7 +680,9 @@ function confetti(n=120,rain=false){
  requestAnimationFrame(step);
 }
 const AVC=['#D7263D','#3A86FF','#2E9E5B','#9B5DE5','#FF8C42','#0E6E6A','#FF5CC8','#B07A1E'];
-const avatar=p=>{let h=0;for(const ch of String(p))h=(h*31+ch.charCodeAt(0))>>>0;return `<i class="av" style="background:${AVC[h%8]}">${esc((name(p)[0]||'?').toUpperCase())}</i>`};
+const PCOL=['#E63946','#3A86FF','#2EB872','#9B5DE5','#FF8C42','#0FA3A3','#FF5CC8','#C9952B','#5C6BC0','#E85D04','#7CB518','#D81E5B'];
+const pickCol=()=>{const used=new Set(Object.values(S.players).map(x=>x.c));const free=PCOL.filter(c=>!used.has(c));const pool=free.length?free:PCOL;return pool[Math.floor(Math.random()*pool.length)]};
+const avatar=p=>{let h=0;for(const ch of String(p))h=(h*31+ch.charCodeAt(0))>>>0;return `<i class="av" style="background:${S.players[p]?.c||AVC[h%8]}">${esc((name(p)[0]||'?').toUpperCase())}</i>`};
 let lastAnim='';
 
 /* ---------- own buzzer recordings ---------- */
@@ -700,7 +710,8 @@ function top(r){
  return `<div class="top"><div class="lab">${r?IC[th.ic]+' Round '+r.n+' \u00b7 '+esc(r.title):'The Big Fat Family Quiz 2026'}</div>
  <div class="tools"><span class="live" id="live">${'Room '+esc(hostCode)+' \u00b7 '+(live()?'Live':'Connecting\u2026')}</span><button data-a="lobby">Lobby</button><button data-a="hub">Hub</button><button data-a="scores">Scores</button><button data-a="wheels">Wheels</button><button data-a="fs">Full screen</button></div></div>`;
 }
-const lobbyChips=()=>S.order.map(p=>{const pl=S.players[p];return pl.local?`<span class="chip in">${avatar(p)}${esc(name(p))} <small>no phone</small></span>`:`<button class="chip ${online.has(p)?'in':'off'}" data-play="${esc(p)}" title="Play their buzzer">${avatar(p)}${esc(name(p))} <small>\u266A ${esc(pl.snd==='own'?(ownSnd[p]?'Own recording':'Own recording (not arrived)'):sndName(pl.snd))}</small></button>`}).join('')||'<span class="hint">Waiting for phones\u2026</span>';
+const seenBars=new Set();
+const lobbyChips=()=>S.order.map(p=>{const pl=S.players[p],on=pl.local||online.has(p);const sn=pl.local?'No phone':esc(pl.snd==='own'?(ownSnd[p]?'Own recording':'Own recording (not arrived)'):sndName(pl.snd));const nw=!seenBars.has(p);seenBars.add(p);return `<button class="pbar ${on?'':'off'} ${nw?'nw':''}" style="--pc:${pl.c||'#555'}" ${pl.local?'':`data-play="${esc(p)}" title="Play their buzzer"`}><span class="pbn">${esc(name(p))}</span><small>${pl.local?'':'\u266A '}${sn}</small><i class="pdot"></i></button>`}).join('')||'<span class="hint">Waiting for players to join\u2026</span>';
 function chipsLive(id){
  if(curQ().k==='pic'){const bz=bzS();return S.order.map(p=>{const pl=S.players[p];const st2=bz.cur===p?'in':'';return `<span class="chip ${st2} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${bz.frozen===p?' <small>frozen</small>':''}${bz.cur===p?' <small>buzzed!</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>'}
  return S.order.map(p=>{const has=!!S.ans[id]?.[p];const pl=S.players[p];return `<span class="chip ${has?'in':''} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${S.sus?.[id]?.includes(p)?' <b class="cheat">LEFT THE QUIZ</b>':''}${has&&curQ().k==='pic'?' <small>'+esc(S.ans[id][p].tl)+' tiles</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>';
@@ -760,15 +771,15 @@ function renderTV(){
    <div class="joinbox"><div id="qr"></div><div><span class="hint">Scan the code, or go to</span><div class="jurl">${esc(location.host+location.pathname)}</div><span class="hint">and enter the room code</span><div class="jcode">${esc(hostCode)}</div></div></div>
    <div class="steps"><div><b>1.</b> Share this screen on your video call, with sound, for anyone joining remotely.</div>
    <div><b>2.</b> Players join on their phones \u2013 no account needed. Their names pop up on the right. Then press <b>Start</b>.</div></div>
-   <div class="ctrl" style="margin-top:.8em"><button class="btn" data-a="next">Start the quiz</button><button class="btn ghost" data-a="newgame">Start a new game</button></div><p class="hint">Space or \u2192 moves the quiz on. S shows the scores.</p></div>
-   <div><h3 style="font-size:1.3em;margin-bottom:.5em">Players</h3><div class="chips" id="lobbyChips">${lobbyChips()}</div>
-   <div class="addp"><input id="addName" placeholder="Add a player without a phone" maxlength="20"><button class="btn ghost" data-a="add">Add</button></div>
-   <p class="hint" style="margin:.5em 0 0">Click a name to hear their buzzer.</p><div class="ctrl" style="margin-top:.5em"><span class="hint">Buzzers play on the TV:</span>${[['ff','Fastest Finger & pictures'],['all','Every answer'],['off','Off']].map(([k,t])=>`<button class="btn ${(S.snd||'ff')===k?'':'ghost'}" data-snd="${k}" style="font-size:.7em;padding:.4em .7em">${t}</button>`).join('')}</div>
+   <div class="ctrl" style="margin-top:.8em"><button class="btn" data-a="next">Start the quiz</button><button class="btn ghost" data-a="newgame">Start a new game</button><button class="btn ${hostSetup?'':'ghost'}" data-a="setup">Host setup</button></div><p class="hint">Space or \u2192 moves the quiz on. S shows the scores.</p></div>
+   <div><h3 style="font-size:1.3em;margin-bottom:.5em">Players</h3><div class="pbars" id="lobbyChips">${lobbyChips()}</div>
    ${hostSetup?`<div class="ctrl" style="margin-top:1em"><button class="btn ghost" data-a="setup">Hide host setup</button><span class="hint">Close this before the TV goes on!</span></div>
+   <h3 style="font-size:1.3em;margin:1.2em 0 .2em">Players and buzzers</h3><div class="addp"><input id="addName" placeholder="Add a player without a phone" maxlength="20"><button class="btn ghost" data-a="add">Add</button></div>
+<p class="hint" style="margin:.5em 0 0">Click a name to hear their buzzer.</p><div class="ctrl" style="margin-top:.5em"><span class="hint">Buzzers play on the TV:</span>${[['ff','Fastest Finger & pictures'],['all','Every answer'],['off','Off']].map(([k,t])=>`<button class="btn ${(S.snd||'ff')===k?'':'ghost'}" data-snd="${k}" style="font-size:.7em;padding:.4em .7em">${t}</button>`).join('')}</div>
    <h3 style="font-size:1.3em;margin:1.2em 0 .2em">Pictures for Round 6</h3><p class="hint" style="margin:0">Pictures stay on this computer. Separate answers you\u2019ll accept with a slash, e.g. Punch / monkey.</p>
    <div class="pics4">${[0,1,2,3].map(i=>`<div class="picslot"><div class="th">${pics[i]?`<img src="${pics[i]}" alt="">`:'Pic '+(i+1)}</div><div><label>Choose picture ${i+1}<input type="file" accept="image/*" data-pic="${i}" class="hide"></label><input type="text" id="pa${i}" data-pa="${i}" placeholder="Answer" value="${esc(S.picAns[i])}" maxlength="80"></div></div>`).join('')}</div>
    <h3 style="font-size:1.3em;margin:1em 0 .2em">Your own buzzer sounds</h3><p class="hint" style="margin:0">Add short sound files from this computer. Players can pick them on their phones, and they play through the TV.</p>
-   <div class="pics4">${CKEYS.map((k,i)=>`<div class="picslot"><button class="th" data-play-c="${k}" title="Play" style="color:#fff">${csnd[i]?'\u25B6':'\u2014'}</button><div><label>${csnd[i]?'Replace':'Choose'} sound ${i+1}<input type="file" accept="audio/*" data-cs="${i}" class="hide"></label><input type="text" data-csn="${i}" placeholder="Name, e.g. Grandad laughing" value="${esc(S.csn?.[i]||'')}" maxlength="24"></div></div>`).join('')}</div>`:`<div class="ctrl" style="margin-top:1.2em"><button class="btn ghost" data-a="setup">Host setup: pictures and sounds</button></div>`}</div></div>`;
+   <div class="pics4">${CKEYS.map((k,i)=>`<div class="picslot"><button class="th" data-play-c="${k}" title="Play" style="color:#fff">${csnd[i]?'\u25B6':'\u2014'}</button><div><label>${csnd[i]?'Replace':'Choose'} sound ${i+1}<input type="file" accept="audio/*" data-cs="${i}" class="hide"></label><input type="text" data-csn="${i}" placeholder="Name, e.g. Grandad laughing" value="${esc(S.csn?.[i]||'')}" maxlength="24"></div></div>`).join('')}</div>`:``}</div></div>`;
  }
  if(S.screen==='hub'){
   const tiles=RUN.map(k=>{if(k==='half')return `<button class="rt ${S.done.half?'done':''}" style="background:#FF8C42" data-go="half"><b>Half-time</b><small>${S.done.half?'Done \u2714':'Scores and the forfeit wheel'}</small></button>`;
@@ -909,7 +920,7 @@ $('#tv').addEventListener('click',e=>{
   case 'wrong':judge(false);break;
   case 'auto':S.auto=!S.auto;S.lastTile=0;save();renderTV();break;
   case 'fs':try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(err){}break;
-  case 'add':{const v=$('#addName').value.replace(/\s+/g,' ').trim().slice(0,20);if(!v)break;const p='local'+rid();S.players[p]={name:v,jok:1,local:true};S.order.push(p);save();renderTV();break}
+  case 'add':{const v=$('#addName').value.replace(/\s+/g,' ').trim().slice(0,20);if(!v)break;const p='local'+rid();S.players[p]={name:v,jok:1,local:true,c:pickCol()};S.order.push(p);save();renderTV();break}
   case 'newgame':ov='confirmNew';renderTV();break;
   case 'reallyNew':{const keep=S.order.filter(p=>!S.players[p].local&&online.has(p));const pa=S.picAns;const pl={};keep.forEach(p=>pl[p]={name:S.players[p].name,jok:1});S=fresh();S.order=keep;S.players=pl;S.picAns=pa;ov=null;save();renderTV();break}
   case 'spin':{const cv=$('#wcv'),fl=fxFor(curR());spin(cv,fl.map(f=>f.t),wAng,(i,a)=>{wAng=a;const f=fl[i],r=curR();const o={k:f.k,t:f.t,d:f.d};
@@ -946,6 +957,7 @@ function startHost(saved){
  if(PR.mode!=='host')PR.startHost(hostCode);
  role='host';LS.set('bfq-role','host');
  S=saved||LS.get('bfq-host',null)||fresh();
+ for(const p of S.order)if(S.players[p]&&!S.players[p].c)S.players[p].c=pickCol();
  if(!S.v)S=fresh();
  $('#pick').classList.add('hide');$('#tv').classList.remove('hide');
  renderTV();loadPics();
