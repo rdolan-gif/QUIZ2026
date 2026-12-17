@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Big Fat Family Quiz 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Paytone+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Luckiest+Guy&family=Bungee&family=Mountains+of+Christmas:wght@700&family=Paytone+One&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#141833;--panel:#262C5C;--title:#262C5C;--acc:#F2C14E;--acci:#141833;--A:#D7263D;--B:#F2C14E;--C:#2E9E5B;--D:#3A86FF}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0;min-height:100%}
 body{background:var(--bg);color:#fff;font:600 16px/1.4 Nunito,system-ui,sans-serif;transition:background .4s;overflow-x:clip}
-h1,h2,h3,.disp{font-family:'Paytone One',Nunito,sans-serif;font-weight:400;line-height:1.08;margin:0}
+h1,h2,h3,.disp{font-family:'Luckiest Guy','Paytone One',Nunito,sans-serif;font-weight:400;line-height:1.05;margin:0;letter-spacing:.02em}
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2px}
 input{font:inherit;font-size:16px}
@@ -36,18 +36,52 @@ input{font:inherit;font-size:16px}
 .bigw.in{opacity:1}.bigw.out{opacity:0}
 .bigw::before{content:'';position:absolute;inset:0;background:repeating-conic-gradient(from 0deg at 50% 50%,rgba(255,226,138,.06) 0 6deg,transparent 6deg 12deg);animation:bwrot 30s linear infinite;pointer-events:none}
 @keyframes bwrot{to{transform:rotate(360deg)}}
-.bwt{font-family:'Paytone One',sans-serif;color:#F2C14E;font-size:min(7vh,5vw);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 .08em 0 #000,0 0 .6em rgba(242,193,78,.5);position:relative}
+.bwt{font-family:'Luckiest Guy','Paytone One',sans-serif;color:#F2C14E;font-size:min(7vh,5vw);letter-spacing:.04em;text-transform:uppercase;text-shadow:0 .08em 0 #000,0 0 .6em rgba(242,193,78,.5);position:relative}
 .bigw canvas{position:relative;filter:drop-shadow(0 2vh 4vh rgba(0,0,0,.6))}
-.bwr{font-family:'Paytone One',sans-serif;color:#fff;font-size:min(6vh,4.5vw);min-height:1.3em;position:relative;transform:scale(.3);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .3s;text-align:center;padding:0 4vw}
+.bwr{font-family:'Luckiest Guy','Paytone One',sans-serif;letter-spacing:.03em;color:#fff;font-size:min(6vh,4.5vw);min-height:1.3em;position:relative;transform:scale(.3);opacity:0;transition:transform .5s cubic-bezier(.2,1.6,.4,1),opacity .3s;text-align:center;padding:0 4vw}
 .bwr.on{transform:scale(1);opacity:1}
 .bigw.won .bwt{animation:bwpulse .6s ease 2}
 @keyframes bwpulse{50%{transform:scale(1.12)}}
 .wheels3 svg{width:64px;height:64px}
+.top .lab{font-family:Bungee,Nunito,sans-serif;letter-spacing:.06em}
+.xmas{font-family:'Mountains of Christmas','Luckiest Guy',serif!important;font-weight:700!important;letter-spacing:0!important;font-size:3.6em!important}
+/* logo */
+.logo{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:.9;margin:0 0 .35em;position:relative}
+.logo .l1{font-family:Bungee,sans-serif;color:var(--acc,#F2C14E);font-size:.42em;letter-spacing:.32em;margin-left:.12em}
+.logo .l2{font-family:'Luckiest Guy',sans-serif;font-size:1.25em;color:#fff;letter-spacing:.03em;position:relative;
+ text-shadow:.035em .035em 0 #D7263D,.07em .07em 0 #8a1020,.105em .105em 0 #4d0812,.14em .14em .15em rgba(0,0,0,.45);-webkit-text-stroke:.012em #141833}
+.logo .l3{display:inline-flex;align-items:center;gap:.25em;margin-top:.22em;font-family:Bungee,sans-serif;font-size:.36em;letter-spacing:.12em;color:#fff;background:#D7263D;padding:.25em .55em .2em;border-radius:.2em;transform:rotate(-2deg);box-shadow:0 .15em 0 #8a1020}
+.logo .l3 b{font-family:'Luckiest Guy',sans-serif;font-weight:400;font-size:1.7em;letter-spacing:.04em;background:#F2C14E;color:#141833;padding:.02em .25em 0;border-radius:.15em;transform:rotate(4deg);box-shadow:0 .1em 0 #8a6412;margin:-.25em 0}
+.logo .hat{position:absolute;width:.62em;right:-.3em;top:-.36em;transform:scaleX(-1) rotate(-24deg);filter:drop-shadow(0 .03em 0 rgba(0,0,0,.3))}
+.lobby .logo{font-size:2.15em}
+.pick .logo{font-size:clamp(30px,6.4vw,60px);align-items:center;margin:14px 0 8px}
+/* characters */
+#xch{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.xc{position:absolute;bottom:-1vh;width:16vh}
+.xc svg{width:100%;height:auto;display:block;overflow:visible}
+.xc.l{left:1.5vw}.xc.r{right:1.5vw}
+.xc.side{bottom:auto;top:58vh;width:12vh}.xc.side.l{left:-4.5vh;transform:rotate(28deg)}.xc.side.r{right:-4.5vh;transform:rotate(-28deg)}
+.xc .in{animation:xbob 3.2s ease-in-out infinite;transform-origin:50% 100%}
+.xc.r .in{animation-delay:-1.6s}
+#xch.anim .xc>div{animation:xpop .9s cubic-bezier(.2,1.5,.4,1) both}
+#xch.anim .xc.r>div{animation-delay:.25s}
+@keyframes xpop{from{transform:translateY(110%)}}
+@keyframes xbob{50%{transform:translateY(-4%) rotate(-2deg)}}
+.wave{animation:xwave 1.1s ease-in-out infinite;transform-box:fill-box}
+@keyframes xwave{50%{transform:rotate(-22deg)}}
+.glow{animation:xglow 1.4s ease-in-out infinite}
+@keyframes xglow{50%{filter:drop-shadow(0 0 4px #ff4d4d) drop-shadow(0 0 10px #ff4d4d)}}
+.blink{animation:xblink 4s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes xblink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+.bigw .xc{width:22vh;bottom:-2vh;z-index:2}
+.bigw.won .xc .in{animation:xjump .45s ease-in-out 4}
+@keyframes xjump{50%{transform:translateY(-14%) rotate(4deg)}}
+
 </style>
 <div id="pick" class="pick">
   <div class="box">
     <div class="wheels3" id="pickWheels"></div>
-    <h1>The Big Fat Family Quiz of the Year <span class="yr">2026</span></h1>
+    <div class="logo" role="heading" aria-level="1"><span class="l1">The Big Fat</span><span class="l2"><svg class="hat" viewBox="0 0 60 50"><path d="M6 40 Q20 2 54 10 Q46 18 48 40Z" fill="#D7263D"/><circle cx="54" cy="10" r="6" fill="#fff"/><rect x="2" y="36" width="50" height="12" rx="6" fill="#fff"/></svg>Family Quiz</span><span class="l3">of the year <b>2026</b></span></div>
     <p>One screen on the TV runs the show. Everyone else answers on their phone, wherever they are. No accounts needed.</p>
     <div class="row">
       <button class="go" id="beHost">I'm the host<span>Open this on the laptop connected to the TV</span></button>
@@ -87,7 +121,7 @@ input{font:inherit;font-size:16px}
 .oC{background:var(--C)}.oC .L{color:var(--C)}.oD{background:var(--D)}.oD .L{color:var(--D)}
 .opts.two .opt{justify-content:center;font-size:1.7em;font-family:'Paytone One';min-height:2.6em}
 .opt.dim{opacity:.22}.opt.win{transform:scale(1.03);box-shadow:0 0 0 .18em #fff}
-.mo{font-family:'Paytone One';color:var(--acc);letter-spacing:.18em;text-transform:uppercase;font-size:1.05em;margin-bottom:-.4em}
+.mo{font-family:Bungee,'Paytone One';color:var(--acc);letter-spacing:.18em;text-transform:uppercase;font-size:1.05em;margin-bottom:-.4em}
 .anim .mo{animation:pop .5s both}
 .bignum{font-size:3.2em;color:var(--acc);text-align:center}
 .paper{background:#fff;color:#141833;border-radius:.6em;padding:1em 1.3em}
@@ -130,11 +164,11 @@ input{font:inherit;font-size:16px}
 .hub h1{font-size:2.4em}
 .tiles7{display:grid;grid-template-columns:repeat(3,1fr);gap:.8em;margin-top:.4em}
 .rt{border-radius:.7em;padding:1em 1.1em;text-align:left;min-height:5.4em;display:flex;flex-direction:column;justify-content:space-between;border:.1em solid rgba(255,255,255,.25);font-size:1em}
-.rt b{font-family:'Paytone One';font-weight:400;font-size:1.35em;line-height:1.1}
+.rt b{font-family:'Luckiest Guy','Paytone One';letter-spacing:.02em;font-weight:400;font-size:1.35em;line-height:1.1}
 .rt small{font-weight:800;opacity:.85}
 .rt.done{opacity:.55}
 .intro{flex:1;display:grid;grid-template-columns:1.2fr 1fr;gap:2em;align-items:center}
-.intro .num{color:var(--acc);font-weight:900;letter-spacing:.2em;font-size:1.05em}
+.intro .num{color:var(--acc);font-family:Bungee,Nunito;letter-spacing:.12em;font-size:1.15em}
 .intro h1{font-size:3em;margin:.15em 0 .3em}
 .intro p{font-size:1.15em;color:rgba(255,255,255,.88);margin:0 0 1em}
 .wbox{display:flex;flex-direction:column;align-items:center;gap:.7em}
@@ -151,7 +185,7 @@ input{font:inherit;font-size:16px}
 .lobby h1{font-size:2em;margin:0 0 .3em}
 .joinbox{display:flex;gap:1.1em;align-items:center;background:rgba(255,255,255,.08);border-radius:.8em;padding:.8em;margin-bottom:.7em;box-shadow:0 .22em 0 rgba(0,0,0,.3)}
 #qr{background:#fff;padding:.35em;border-radius:.4em;flex:none;width:7.5em;height:7.5em}#qr img,#qr canvas{width:100%!important;height:100%!important;display:block}
-.jurl{font-weight:900;font-size:1.05em;word-break:break-all}.jcode{font-family:'Paytone One';font-size:2.6em;letter-spacing:.12em;color:var(--acc);line-height:1}
+.jurl{font-weight:900;font-size:1.05em;word-break:break-all}.jcode{font-family:'Luckiest Guy','Paytone One';font-size:2.6em;letter-spacing:.12em;color:var(--acc);line-height:1}
 .steps{display:flex;flex-direction:column;gap:.4em;font-size:.82em}
 .steps div{background:rgba(255,255,255,.08);padding:.6em .9em;border-radius:.6em}
 .steps b{color:var(--acc)}
@@ -219,6 +253,7 @@ input{font:inherit;font-size:16px}
 .tv.titlebg{background:radial-gradient(60vw 40vw at 80% 30%,rgba(255,255,255,.16),transparent 60%),radial-gradient(50vw 40vw at 0% 100%,rgba(0,0,0,.25),transparent 60%),var(--title)}
 .tv::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.6px);background-size:2.2em 2.2em;mask-image:linear-gradient(180deg,#000,transparent 70%)}
 h1,.qtext,.intro h1{text-shadow:0 .07em 0 rgba(0,0,0,.28)}
+h1,h2{text-shadow:0 .04em 0 rgba(0,0,0,.35),0 .08em 0 rgba(0,0,0,.22),0 .14em .2em rgba(0,0,0,.25)}
 .opt,.btn,.rt,.badge,.pts,.note,.chip,.brow,.paper,.lyric,.fx,.circ{box-shadow:0 .22em 0 rgba(0,0,0,.3)}
 .opt{border:.1em solid rgba(255,255,255,.18)}
 .btn{transition:transform .12s,box-shadow .12s}.btn:hover{transform:translateY(-.08em)}.btn:active{transform:translateY(.15em);box-shadow:0 .05em 0 rgba(0,0,0,.3)}
@@ -777,7 +812,7 @@ function renderTV(){
  tv.classList.toggle('titlebg',S.screen==='intro'||S.screen==='half'||S.screen==='final');
  let m='';
  if(S.screen==='lobby'){
-  m=`<div class="lobby"><div><h1>The Big Fat Family Quiz<br>of the Year <span class="yr">2026</span></h1>
+  m=`<div class="lobby"><div><div class="logo"><span class="l1">The Big Fat</span><span class="l2"><svg class="hat" viewBox="0 0 60 50"><path d="M6 40 Q20 2 54 10 Q46 18 48 40Z" fill="#D7263D"/><circle cx="54" cy="10" r="6" fill="#fff"/><rect x="2" y="36" width="50" height="12" rx="6" fill="#fff"/></svg>Family Quiz</span><span class="l3">of the year <b>2026</b></span></div>
    <div class="joinbox"><div id="qr"></div><div><span class="hint">Scan the code, or go to</span><div class="jurl">${esc(location.host+location.pathname)}</div><span class="hint">and enter the room code</span><div class="jcode">${esc(hostCode)}</div></div></div>
    <div class="steps"><div><b>1.</b> Share this screen on your video call, with sound, for anyone joining remotely.</div>
    <div><b>2.</b> Players join on their phones \u2013 no account needed. Their names pop up on the right. Then press <b>Start</b>.</div></div>
@@ -799,7 +834,7 @@ function renderTV(){
  if(S.screen==='intro'){
   const f=S.fx[r.key];const jk=(S.jk[r.key]||[]).map(name);
   const right=(f?`<div class="fx"><span class="hint">This round\u2019s twist</span><b>${esc(f.t)}</b>${esc(f.d)}${f.k==='underdog'&&f.u?.length?'<br><small>Underdog: '+esc(f.u.map(name).join(', '))+'</small>':''}</div>`:`<div class="wbox"><canvas id="wcv" width="600" height="600"></canvas><button class="btn" data-a="spin">Spin the wildcard wheel</button></div>`);
-  m=`<div class="intro"><div><div class="num">ROUND ${r.n}</div><h1>${esc(r.title)}</h1><p>${esc(r.sub)}</p>
+  m=`<div class="intro"><div><div class="num">ROUND ${r.n}</div><h1 class="${r.key==='r1'?'xmas':''}">${esc(r.title)}</h1><p>${esc(r.sub)}</p>
    <div class="note" style="margin-bottom:.8em">Jokers: tap \u201cPlay joker\u201d on your phone now to double this round</div>
    <p class="hint">${jk.length?'Jokers played: '+esc(jk.join(', ')):'No jokers played yet.'}</p>
    <div class="ctrl"><button class="btn" data-a="next">Start the round</button></div></div><div>${right}</div></div>`;
@@ -839,7 +874,7 @@ function renderTV(){
  const ic=TH[k].ic;
  const ak=S.screen+'|'+S.r+'|'+S.qi;const fresh=ak!==lastAnim;lastAnim=ak;
  setSnow(S.screen==='lobby'||S.screen==='final'||(r&&r.key==='r1'&&S.screen!=='hub'));
- tv.innerHTML=top(['lobby','hub','final','half'].includes(S.screen)?null:r)+`<div class="main${fresh?' anim':''}">${m}</div>`+(S.screen==='intro'||S.screen==='lobby'?deco(ic,[[4,82,2.6],[12,88,1.4],[20,80,1.9],[55,86,1.5],[63,80,2.4],[90,84,1.6],[94,12,1.4]]):'')+overlayHTML();
+ tv.innerHTML=top(['lobby','hub','final','half'].includes(S.screen)?null:r)+`<div class="main${fresh?' anim':''}">${m}</div>`+(S.screen==='intro'||S.screen==='lobby'?deco(ic,[[4,82,2.6],[12,88,1.4],[20,80,1.9],[55,86,1.5],[63,80,2.4],[90,84,1.6],[94,12,1.4]]):'')+`<div id="xch" class="${fresh?'anim':''}">${xcHTML()}</div>`+overlayHTML();
  if(fresh&&S.screen==='reveal'){const id=curId();if(S.order.some(p=>S.ok[id]?.[p]))setTimeout(()=>confetti(110),250)}
  if(fresh&&S.screen==='final')setTimeout(()=>{confetti(160);setTimeout(()=>confetti(200,true),1200)},900);
  if(fresh&&S.screen==='end')setTimeout(()=>confetti(80,true),400);
@@ -859,6 +894,31 @@ function startBar(){
  clearTimeout(window.hotT);const par=b.parentElement;if(left<=5000)par.classList.add('hot');else window.hotT=setTimeout(()=>{if(b.isConnected)par.classList.add('hot')},left-5000);
 }
 
+
+/* ----- Christmas characters (original drawings) ----- */
+const XC={
+snowman:`<svg viewBox="0 0 110 150"><g class="wave" style="transform-origin:0% 100%"><path d="M80 98 L104 74 M97 81 L106 84 M95 79 L93 70" stroke="#6b3f1d" stroke-width="4" stroke-linecap="round" fill="none"/></g><path d="M30 98 L8 84 M14 88 L6 92" stroke="#6b3f1d" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="55" cy="118" r="34" fill="#fff" stroke="#c9d6f2" stroke-width="3"/><circle cx="55" cy="66" r="25" fill="#fff" stroke="#c9d6f2" stroke-width="3"/><path d="M32 84 Q55 96 78 84 L78 93 Q55 105 32 93Z" fill="#D7263D"/><path d="M64 92 L74 92 L76 118 L66 118Z" fill="#b51d31"/><g class="blink"><circle cx="46" cy="60" r="3.5" fill="#141833"/><circle cx="63" cy="60" r="3.5" fill="#141833"/></g><path d="M55 66 L78 70 L55 73Z" fill="#FF8C42"/><path d="M45 76 Q55 82 65 76" stroke="#141833" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="55" cy="108" r="3.5" fill="#141833"/><circle cx="55" cy="122" r="3.5" fill="#141833"/><rect x="34" y="40" width="42" height="6" rx="3" fill="#141833"/><rect x="41" y="14" width="28" height="28" rx="3" fill="#141833"/><rect x="41" y="34" width="28" height="6" fill="#2E9E5B"/><circle cx="66" cy="37" r="3" fill="#D7263D"/></svg>`,
+reindeer:`<svg viewBox="0 0 110 150"><g stroke="#7a4a20" stroke-width="5" stroke-linecap="round" fill="none"><path d="M38 44 C28 28 24 18 28 4 M30 26 L16 18 M33 35 L18 35"/><path d="M72 44 C82 28 86 18 82 4 M80 26 L94 18 M77 35 L92 35"/></g><ellipse cx="25" cy="58" rx="13" ry="7" fill="#a8713d" transform="rotate(-25 25 58)"/><ellipse cx="85" cy="58" rx="13" ry="7" fill="#a8713d" transform="rotate(25 85 58)"/><path d="M30 104 Q55 140 80 104 L88 150 L22 150Z" fill="#8a5a2b"/><ellipse cx="55" cy="76" rx="28" ry="32" fill="#a8713d"/><ellipse cx="55" cy="96" rx="19" ry="15" fill="#e8c9a1"/><g class="blink"><circle cx="44" cy="68" r="8" fill="#fff"/><circle cx="66" cy="68" r="8" fill="#fff"/><circle cx="45" cy="69" r="4" fill="#141833"/><circle cx="65" cy="69" r="4" fill="#141833"/><circle cx="46.5" cy="67" r="1.4" fill="#fff"/><circle cx="66.5" cy="67" r="1.4" fill="#fff"/></g><circle class="glow" cx="55" cy="87" r="9" fill="#E63946"/><circle cx="52" cy="84" r="2.5" fill="#ff9a9a"/><path d="M47 101 Q55 107 63 101" stroke="#141833" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M34 118 Q55 128 76 118" stroke="#D7263D" stroke-width="6" fill="none"/><circle cx="55" cy="126" r="6" fill="#F2C14E" stroke="#8a6412" stroke-width="2"/></svg>`,
+penguin:`<svg viewBox="0 0 110 150"><ellipse cx="55" cy="96" rx="34" ry="44" fill="#1d2233"/><ellipse cx="55" cy="104" rx="23" ry="33" fill="#fff"/><ellipse cx="55" cy="68" rx="22" ry="17" fill="#fff"/><g class="wave" style="transform-origin:0% 0%"><ellipse cx="92" cy="96" rx="7" ry="20" fill="#1d2233" transform="rotate(-25 92 96)"/></g><ellipse cx="18" cy="100" rx="7" ry="20" fill="#1d2233" transform="rotate(20 18 100)"/><g class="blink"><circle cx="47" cy="66" r="4.2" fill="#141833"/><circle cx="63" cy="66" r="4.2" fill="#141833"/><circle cx="48.3" cy="64.6" r="1.3" fill="#fff"/><circle cx="64.3" cy="64.6" r="1.3" fill="#fff"/></g><circle cx="40" cy="74" r="4" fill="#ff9fb4" opacity=".7"/><circle cx="70" cy="74" r="4" fill="#ff9fb4" opacity=".7"/><path d="M49 73 L61 73 L55 81Z" fill="#FF8C42"/><ellipse cx="43" cy="140" rx="10" ry="5" fill="#FF8C42"/><ellipse cx="67" cy="140" rx="10" ry="5" fill="#FF8C42"/><path d="M30 54 Q50 14 86 24 Q76 32 78 54Z" fill="#D7263D"/><circle cx="88" cy="24" r="7" fill="#fff"/><rect x="26" y="48" width="58" height="11" rx="5.5" fill="#fff"/></svg>`,
+gingerbread:`<svg viewBox="0 0 110 150"><g stroke="#C47A3A" stroke-linecap="round" fill="none"><path d="M22 74 L88 74" stroke-width="22"/><path d="M46 104 L34 136 M64 104 L76 136" stroke-width="22"/></g><g class="wave" style="transform-origin:0% 50%"><path d="M88 74 L100 58" stroke="#C47A3A" stroke-width="22" stroke-linecap="round"/></g><ellipse cx="55" cy="88" rx="24" ry="28" fill="#C47A3A"/><circle cx="55" cy="42" r="24" fill="#C47A3A"/><g stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M14 68 l3 6 l3 -6 l3 6"/><path d="M28 130 l3 6 l3 -6 l3 6"/><path d="M72 130 l3 6 l3 -6 l3 6"/><path d="M45 50 Q55 58 65 50"/></g><g class="blink"><circle cx="47" cy="38" r="3.6" fill="#fff"/><circle cx="63" cy="38" r="3.6" fill="#fff"/></g><circle cx="55" cy="78" r="4.5" fill="#D7263D"/><circle cx="55" cy="92" r="4.5" fill="#2E9E5B"/><circle cx="55" cy="106" r="4.5" fill="#3A86FF"/><circle cx="40" cy="47" r="4" fill="#ff8a8a" opacity=".6"/><circle cx="70" cy="47" r="4" fill="#ff8a8a" opacity=".6"/></svg>`,
+elf:`<svg viewBox="0 0 110 150"><path d="M16 150 Q55 98 94 150Z" fill="#2E9E5B"/><path d="M28 118 L36 128 L44 116 L55 128 L66 116 L74 128 L82 118 L78 112 L32 112Z" fill="#D7263D"/><path d="M30 74 L6 58 L32 88Z" fill="#f3c29b"/><path d="M80 74 L104 58 L78 88Z" fill="#f3c29b"/><circle cx="55" cy="80" r="27" fill="#f3c29b"/><g class="blink"><circle cx="46" cy="78" r="3.6" fill="#141833"/><circle cx="64" cy="78" r="3.6" fill="#141833"/></g><circle cx="39" cy="89" r="5.5" fill="#ff8a8a" opacity=".55"/><circle cx="71" cy="89" r="5.5" fill="#ff8a8a" opacity=".55"/><path d="M45 92 Q55 101 65 92" stroke="#141833" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="55" cy="86" r="3" fill="#e9a37a"/><path d="M28 62 Q44 8 100 22 Q70 30 82 62Z" fill="#2E9E5B"/><circle class="glow" cx="100" cy="22" r="6" fill="#F2C14E"/><rect x="24" y="56" width="62" height="12" rx="6" fill="#D7263D"/></svg>`,
+santa:`<svg viewBox="0 0 110 150"><path d="M10 150 Q55 106 100 150Z" fill="#D7263D"/><rect x="20" y="140" width="70" height="10" fill="#141833"/><rect x="48" y="138" width="14" height="12" rx="2" fill="#F2C14E"/><circle cx="55" cy="72" r="25" fill="#f6cba7"/><path d="M28 72 Q24 128 55 134 Q86 128 82 72 Q70 92 55 90 Q40 92 28 72Z" fill="#fff"/><path d="M38 88 Q46 80 55 86 Q64 80 72 88 Q64 93 55 88 Q46 93 38 88Z" fill="#f2f2f2" stroke="#ddd" stroke-width="1"/><circle cx="55" cy="79" r="5" fill="#f29a8c"/><g class="blink"><circle cx="46" cy="70" r="3.4" fill="#141833"/><circle cx="64" cy="70" r="3.4" fill="#141833"/></g><path d="M40 63 Q46 59 51 63 M59 63 Q64 59 70 63" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/><circle cx="38" cy="78" r="5" fill="#ff8a8a" opacity=".5"/><circle cx="72" cy="78" r="5" fill="#ff8a8a" opacity=".5"/><path d="M26 56 Q44 10 94 24 Q82 32 84 56Z" fill="#D7263D"/><circle cx="95" cy="25" r="8" fill="#fff"/><rect x="22" y="49" width="66" height="13" rx="6.5" fill="#fff"/></svg>`,
+robin:`<svg viewBox="0 0 110 150"><path d="M18 84 L2 64 L14 98Z" fill="#6b3f1d"/><circle cx="55" cy="98" r="36" fill="#8a5a2b"/><circle cx="60" cy="108" r="24" fill="#E85D04"/><g class="blink"><circle cx="68" cy="84" r="5" fill="#141833"/><circle cx="69.5" cy="82.5" r="1.6" fill="#fff"/></g><path d="M86 88 L104 94 L86 100Z" fill="#F2C14E"/><g stroke="#6b3f1d" stroke-width="3.5" stroke-linecap="round"><path d="M48 132 L46 146 M62 132 L64 146"/></g><g transform="translate(40 58)"><path d="M0 8 Q8 -4 16 8 Q8 4 0 8Z" fill="#2E9E5B"/><path d="M14 8 Q24 -4 30 8 Q22 4 14 8Z" fill="#2E9E5B"/><circle cx="15" cy="8" r="4" fill="#D7263D"/><circle cx="20" cy="10" r="3.5" fill="#D7263D"/></g></svg>`
+};
+const XCK=Object.keys(XC);
+const xcPick=(seed,k)=>{let h=0;for(const ch of seed)h=(h*31+ch.charCodeAt(0))>>>0;const a=XCK[h%XCK.length];let b=XCK[(h>>>5)%XCK.length];if(b===a)b=XCK[(XCK.indexOf(a)+3)%XCK.length];return k?b:a};
+const xcOne=(key,cls)=>`<div class="xc ${cls}"><div><div class="in">${XC[key]}</div></div></div>`;
+function xcHTML(){
+ const sc=S.screen,seed=sc+(S.r||'')+(S.screen==='q'?'':S.qi);
+ const a=xcPick(seed,0),b=xcPick(seed,1);
+ if(sc==='lobby')return xcOne('snowman','l side')+xcOne('reindeer','r');
+ if(sc==='hub')return xcOne(a,'r');
+ if(sc==='intro'){const r=curR();return r?.key==='r1'?xcOne('santa','l side')+xcOne('elf','r'):xcOne(a,'r')}
+ if(sc==='end')return xcOne(a,'l side')+xcOne(b,'r');
+ if(sc==='half')return xcOne('gingerbread','r')+xcOne('robin','l side');
+ if(sc==='final')return xcOne('santa','l')+xcOne(b==='santa'?'penguin':b,'r');
+ return '';
+}
 /* ----- wheels ----- */
 let wAng=0,oAng=0,wRes='',oRes='';
 const drumN=n=>n*Math.max(1,Math.ceil(16/n));
@@ -879,6 +939,7 @@ function drawWheel(cv,segs,ang,win){
   d.fillStyle=`rgba(0,0,0,${(1-Math.cos(Math.max(-1.5,Math.min(1.5,mid))))*.75})`;d.fillRect(xl,y0,wi,y1-y0);
   if(win!=null&&i===win&&Math.abs(mid)<s){d.fillStyle='rgba(255,255,255,.28)';d.fillRect(xl,y0,wi,y1-y0)}
   d.fillStyle='rgba(255,255,255,.85)';d.fillRect(xl,y0-1,wi,Math.max(1,H*.004*cosm));
+  if(a0>-Math.PI/2){const pr=Math.max(2,W*.011)*(.4+.6*Math.cos(a0));for(const px of[xl+pr*1.3,xl+wi-pr*1.3]){d.beginPath();d.arc(px,y0,pr,0,7);d.fillStyle='#ffe28a';d.fill();d.lineWidth=Math.max(1,pr*.3);d.strokeStyle='#8a6412';d.stroke()}}
   const tm=Math.max(-Math.PI/2+.05,Math.min(Math.PI/2-.05,mid)),sq=Math.cos(tm);
   if(sq>.18){const ph=R*s;let fs=Math.min(ph*.55,W/13);d.save();d.translate(W/2,cy+R*Math.sin(tm));d.scale(1,sq);
    d.font=`900 ${fs}px 'Paytone One', Nunito, sans-serif`;let t=String(segs[i]||'');while(d.measureText(t).width>wi*.86&&fs>W/40){fs-=2;d.font=`900 ${fs}px 'Paytone One', Nunito, sans-serif`}
@@ -891,9 +952,17 @@ function drawWheel(cv,segs,ang,win){
  d.fillStyle=gold;d.fillRect(x0-W*.03,cy-R-H*.025,x1-x0+W*.06,H*.025);d.fillRect(x0-W*.03,cy+R,x1-x0+W*.06,H*.025);
  const ph=R*s*.5,aw=pad*.95;
  d.strokeStyle='#fff';d.lineWidth=Math.max(2,H*.006);d.strokeRect(x0-W*.01,cy-ph,x1-x0+W*.02,2*ph);
- for(const sd of[-1,1]){const xe=sd<0?x0-W*.012:x1+W*.012;d.beginPath();d.moveTo(xe,cy);d.lineTo(xe+sd*aw,cy-ph*.7);d.lineTo(xe+sd*aw,cy+ph*.7);d.closePath();d.fillStyle='#F2C14E';d.fill();d.strokeStyle='#141833';d.lineWidth=Math.max(2,H*.005);d.stroke()}
+ const fl=wFlapAt();
+ for(const sd of[-1,1]){const xe=sd<0?x0+W*.012:x1-W*.012,px=xe+sd*aw*.95,L=aw*1.05,rr=aw*.26;
+  d.save();d.translate(px,cy);d.rotate(-sd*fl);
+  d.beginPath();d.moveTo(-sd*L,0);d.quadraticCurveTo(-sd*L*.45,-rr*1.05,0,-rr);d.arc(0,0,rr,-Math.PI/2,Math.PI/2,sd<0);d.quadraticCurveTo(-sd*L*.45,rr*1.05,-sd*L,0);d.closePath();
+  const pg=d.createLinearGradient(0,-rr,0,rr);pg.addColorStop(0,'#ff5a6a');pg.addColorStop(1,'#a3122a');d.fillStyle=pg;d.fill();d.strokeStyle='#141833';d.lineWidth=Math.max(2,H*.006);d.stroke();
+  d.beginPath();d.arc(0,0,rr*.45,0,7);d.fillStyle='#F2C14E';d.fill();d.stroke();d.restore()}
 }
-function wTick(){const c=ac();if(!c)return;const o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=1800;g.gain.setValueAtTime(.12,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+.035);o.connect(g).connect(c.destination);o.start();o.stop(c.currentTime+.04)}
+let wKick=-1e9,wNoise=null;const wFlapAt=()=>{const dt=performance.now()-wKick;return dt>600?0:.55*Math.exp(-dt/85)*Math.cos(dt/40)};
+function wTick(){wKick=performance.now();const c=ac();if(!c)return;try{if(!wNoise){const n=Math.floor(c.sampleRate*.04);wNoise=c.createBuffer(1,n,c.sampleRate);const ch=wNoise.getChannelData(0);for(let i=0;i<n;i++)ch[i]=(Math.random()*2-1)*Math.pow(1-i/n,3)}
+ const t=c.currentTime,src=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain();src.buffer=wNoise;bp.type='bandpass';bp.frequency.value=2300+Math.random()*500;bp.Q.value=1.8;g.gain.value=.9;src.connect(bp).connect(g).connect(c.destination);src.start(t);
+ const o=c.createOscillator(),og=c.createGain();o.type='triangle';o.frequency.setValueAtTime(950,t);o.frequency.exponentialRampToValueAtTime(320,t+.03);og.gain.setValueAtTime(.22,t);og.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(og).connect(c.destination);o.start(t);o.stop(t+.06)}catch(e){}}
 function wDing(){const c=ac();if(!c)return;[0,.12,.24].forEach((t,k)=>{const o=c.createOscillator(),g=c.createGain();o.type='triangle';o.frequency.value=[784,988,1319][k];g.gain.setValueAtTime(.0001,c.currentTime+t);g.gain.exponentialRampToValueAtTime(.25,c.currentTime+t+.02);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+.6);o.connect(g).connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+.7)})}
 function spin(cv,segs,start,done,title){
  if(spinning||!segs.length)return;spinning=true;
@@ -904,12 +973,13 @@ function spin(cv,segs,start,done,title){
  const from=base,dist=target-from,T=6200,t0=performance.now();
  const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const big=document.createElement('div');big.className='bigw';
- big.innerHTML=`<div class="bwt">${esc(title||'Spin the wheel!')}</div><canvas></canvas><div class="bwr"></div>`;document.body.appendChild(big);
+ const xa=XCK[Math.floor(Math.random()*XCK.length)];let xb=XCK[Math.floor(Math.random()*XCK.length)];if(xb===xa)xb=XCK[(XCK.indexOf(xa)+2)%XCK.length];
+ big.innerHTML=`<div class="bwt">${esc(title||'Spin the wheel!')}</div><canvas></canvas><div class="bwr"></div>${xcOne(xa,'l')}${xcOne(xb,'r')}`;document.body.appendChild(big);
  const bc=big.querySelector('canvas'),dpr=Math.min(2,window.devicePixelRatio||1);
  const cw=Math.min(innerWidth*.62,innerHeight*1.05),chh=innerHeight*.7;bc.style.width=cw+'px';bc.style.height=chh+'px';bc.width=Math.round(cw*dpr);bc.height=Math.round(chh*dpr);
  let lastSeg=Math.floor(from/s);
  const finish=a=>{const fin=()=>{if(!big.isConnected)return;big.classList.add('out');setTimeout(()=>big.remove(),450);spinning=false;if(cv)drawWheel(cv,segs,a);done(pick,a);if(pendingRender){pendingRender=false;renderTV()}};
-  drawWheel(bc,segs,a,pick);wDing();const r=big.querySelector('.bwr');r.textContent=segs[pick];r.classList.add('on');big.classList.add('won');
+  drawWheel(bc,segs,a,pick);const settle=()=>{if(!big.isConnected)return;drawWheel(bc,segs,a,pick);if(performance.now()-wKick<650)requestAnimationFrame(settle)};requestAnimationFrame(settle);wDing();const r=big.querySelector('.bwr');r.textContent=segs[pick];r.classList.add('on');big.classList.add('won');
   try{confetti(160)}catch(e){}
   const tm=setTimeout(fin,2600);big.onclick=()=>{clearTimeout(tm);fin()}};
  const step=t=>{let k=Math.min(1,(t-t0)/(reduce?1:T));const e=1-Math.pow(1-k,3.2);const a=from+dist*e;drawWheel(bc,segs,a);const sg=Math.floor(a/s);if(sg!==lastSeg){lastSeg=sg;wTick()}if(k<1)requestAnimationFrame(step);else finish(a)};
