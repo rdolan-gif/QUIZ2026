@@ -508,7 +508,7 @@ const FX=[
  {k:'reverse',t:'Reverse',d:'Wrong answers lose a point. Only answer if you\u2019re sure!'},
  {k:'golden',t:'Golden question',d:'One secret question this round is worth triple. We\u2019ll reveal which one when we get to it.'},
  {k:'underdog',t:'Underdog',d:'Whoever is in last place right now scores double this round.'},
- {k:'thief',t:'Point thief',d:'This round\u2019s top scorer steals a point from the overall leader.'},
+ {k:'thief',t:'Point thief',d:'This round\u2019s top scorer steals points from the overall leader: as many as the round number.'},
  {k:'joker',t:'Joker\u2019s back',d:'Everyone gets their joker back. Play it on your phone now if you dare!'},
  {k:'speed',t:'Speed bonus',d:'The fastest correct answer to each question earns an extra point.'},
  {k:'phew',t:'Phew!',d:'No twist this time.'}
@@ -778,8 +778,8 @@ function endRound(){
   const rp=S.order.map(p=>[p,roundPts(r.key,p)]).sort((a,b)=>b[1]-a[1]);
   const lead=ranked();let msg='';
   if(rp.length>1&&rp[0][1]>rp[1][1]&&lead.length>1&&total(lead[0])>total(lead[1])&&rp[0][0]!==lead[0]){
-   S.adj[rp[0][0]]=(S.adj[rp[0][0]]||0)+1;S.adj[lead[0]]=(S.adj[lead[0]]||0)-1;msg=name(rp[0][0])+' steals a point from '+name(lead[0])+'!';
-  }else msg='No clear thief this round, so no point changes hands.';
+   const n=Math.max(0,Math.min(r.n,total(lead[0])));S.adj[rp[0][0]]=(S.adj[rp[0][0]]||0)+n;S.adj[lead[0]]=(S.adj[lead[0]]||0)-n;msg=name(rp[0][0])+' steals '+n+' point'+(n===1?'':'s')+' from '+name(lead[0])+'!';
+  }else msg='No clear thief this round, so no points change hands.';
   S.thief[r.key]=msg;
  }
  go('end');
