@@ -213,6 +213,7 @@ input{font:inherit;font-size:16px}
 <style>
 .ph{max-width:540px;margin:0 auto;padding:16px 16px 28px;min-height:100vh;display:flex;flex-direction:column;gap:14px}
 .ph .hd{display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:14px;color:var(--acc)}
+.ph .me .avi{width:20px;height:20px;display:inline-block;vertical-align:-4px}
 .ph .me{background:rgba(255,255,255,.1);padding:6px 12px;border-radius:20px;color:#fff}
 .ph h2{font-size:28px}
 .ph .q{font-size:20px;font-weight:900;line-height:1.25}
@@ -241,14 +242,16 @@ input{font:inherit;font-size:16px}
 .buzz{width:min(64vw,250px);aspect-ratio:1;border-radius:50%;align-self:center;background:var(--A);color:#fff;font-family:'Paytone One';font-size:46px;box-shadow:0 10px 0 #8a1020,0 14px 30px rgba(0,0,0,.4);margin:10px 0}
 .buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #8a1020}
 .buzz:disabled{opacity:.6}
+.sb .avi,#pickSnd .avi{width:20px;height:20px;display:inline-block;vertical-align:-5px}
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .agrid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-.ab{font-size:26px;line-height:1;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.1);border:2px solid transparent;padding:0;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;transition:transform .12s}
+.ab{padding:5px!important;font-size:26px;line-height:1;aspect-ratio:1;border-radius:12px;background:rgba(255,255,255,.1);border:2px solid transparent;padding:0;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;transition:transform .12s}
 .ab.on{border-color:var(--acc);background:var(--acc);transform:scale(1.08)}
 .ab:disabled{opacity:.22;filter:grayscale(1)}
-.av.emo{font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:1em}
-.pav{font-size:1.9em;line-height:1;width:1.35em;height:1.35em;display:grid;place-items:center;background:rgba(255,255,255,.22);border-radius:50%;flex:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
-.podav{display:block;font-size:2.4em;line-height:1.1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;animation:xbob 2.6s ease-in-out infinite}
+.avi{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none}
+.av.emo{padding:.1em;box-sizing:border-box;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;font-size:1em}
+.pav{padding:.12em;box-sizing:border-box;font-size:1.9em;line-height:1;width:1.35em;height:1.35em;display:grid;place-items:center;background:rgba(255,255,255,.22);border-radius:50%;flex:none;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif}
+.podav{display:block;width:2.6em;height:2.6em;margin:0 auto .1em;font-size:1em;line-height:1.1;font-family:'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif;animation:xbob 2.6s ease-in-out infinite}
 .sb{background:rgba(255,255,255,.1);border:2px solid transparent;border-radius:12px;padding:12px 6px;font-weight:900;font-size:14px;min-height:48px}
 .sb.on{border-color:var(--acc);background:var(--acc);color:var(--acci)}
 .sb.rec{background:#D7263D;color:#fff;width:100%}
@@ -481,6 +484,7 @@ const FORF=[
 const FORFEITS=FORF.map(f=>f[0]);
 const FDESC=Object.fromEntries(FORF);
 const AVS=['\u{1F385}','\u{1F936}','\u{1F98C}','\u{2603}\u{FE0F}','\u{1F427}','\u{1F9DD}','\u{1F384}','\u{1F36A}','\u{1F381}','\u{1F31F}','\u{1F514}','\u{1F98A}','\u{1F43B}','\u{1F984}','\u{1F438}','\u{1F377}','\u{1F916}','\u{1F451}'];
+const avImg=a=>{const i=AVS.indexOf(a);return i<0?'':`<img class="avi" src="av/a${i}.webp" alt="" draggable="false">`};
 const WC=['#D7263D','#F2C14E','#2E9E5B','#3A86FF','#9B5DE5','#FF8C42','#0E6E6A','#FF5CC8'];
 
 /* ---------- text matching ---------- */
@@ -738,7 +742,7 @@ const AVC=['#D7263D','#3A86FF','#2E9E5B','#9B5DE5','#FF8C42','#0E6E6A','#FF5CC8'
 const PCOL=['#E63946','#3A86FF','#2EB872','#9B5DE5','#FF8C42','#0FA3A3','#FF5CC8','#C9952B','#5C6BC0','#E85D04','#7CB518','#D81E5B'];
 const pickCol=()=>{const used=new Set(Object.values(S.players).map(x=>x.c));const free=PCOL.filter(c=>!used.has(c));const pool=free.length?free:PCOL;return pool[Math.floor(Math.random()*pool.length)]};
 const freeAv=(ex)=>{const used=new Set(S.order.filter(o=>o!==ex).map(o=>S.players[o]?.av));const fr=AVS.filter(a=>!used.has(a));const pool=fr.length?fr:AVS;return pool[Math.floor(Math.random()*pool.length)]};
-const avatar=p=>{if(S.players[p]?.av)return `<i class="av emo" style="background:${S.players[p].c||'#555'}">${S.players[p].av}</i>`;let h=0;for(const ch of String(p))h=(h*31+ch.charCodeAt(0))>>>0;return `<i class="av" style="background:${S.players[p]?.c||AVC[h%8]}">${esc((name(p)[0]||'?').toUpperCase())}</i>`};
+const avatar=p=>{if(S.players[p]?.av)return `<i class="av emo" style="background:${S.players[p].c||'#555'}">${avImg(S.players[p].av)}</i>`;let h=0;for(const ch of String(p))h=(h*31+ch.charCodeAt(0))>>>0;return `<i class="av" style="background:${S.players[p]?.c||AVC[h%8]}">${esc((name(p)[0]||'?').toUpperCase())}</i>`};
 let lastAnim='';
 
 /* ---------- own buzzer recordings ---------- */
@@ -767,7 +771,7 @@ function top(r){
  <div class="tools"><span class="live" id="live">${'Room '+esc(hostCode)+' \u00b7 '+(live()?'Live':'Connecting\u2026')}</span><button data-a="lobby">Lobby</button><button data-a="hub">Hub</button><button data-a="scores">Scores</button><button data-a="wheels">Wheels</button><button data-a="fs">Full screen</button></div></div>`;
 }
 const seenBars=new Set();
-const lobbyChips=()=>S.order.map(p=>{const pl=S.players[p],on=pl.local||online.has(p);const sn=pl.local?'No phone':esc(pl.snd==='own'?(ownSnd[p]?'Own recording':'Own recording (not arrived)'):sndName(pl.snd));const nw=!seenBars.has(p);seenBars.add(p);return `<button class="pbar ${on?'':'off'} ${nw?'nw':''}" style="--pc:${pl.c||'#555'}" ${pl.local?'':`data-play="${esc(p)}" title="Play their buzzer"`}><span class="pav">${pl.av||''}</span><span class="pbn">${esc(name(p))}</span><small>${pl.local?'':'\u266A '}${sn}</small><i class="pdot"></i></button>`}).join('')||'<span class="hint">Waiting for players to join\u2026</span>';
+const lobbyChips=()=>S.order.map(p=>{const pl=S.players[p],on=pl.local||online.has(p);const sn=pl.local?'No phone':esc(pl.snd==='own'?(ownSnd[p]?'Own recording':'Own recording (not arrived)'):sndName(pl.snd));const nw=!seenBars.has(p);seenBars.add(p);return `<button class="pbar ${on?'':'off'} ${nw?'nw':''}" style="--pc:${pl.c||'#555'}" ${pl.local?'':`data-play="${esc(p)}" title="Play their buzzer"`}><span class="pav">${avImg(pl.av)}</span><span class="pbn">${esc(name(p))}</span><small>${pl.local?'':'\u266A '}${sn}</small><i class="pdot"></i></button>`}).join('')||'<span class="hint">Waiting for players to join\u2026</span>';
 function chipsLive(id){
  if(curQ().k==='pic'){const bz=bzS();return S.order.map(p=>{const pl=S.players[p];const st2=bz.cur===p?'in':'';return `<span class="chip ${st2} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${bz.frozen===p?' <small>frozen</small>':''}${bz.cur===p?' <small>buzzed!</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>'}
  return S.order.map(p=>{const has=!!S.ans[id]?.[p];const pl=S.players[p];return `<span class="chip ${has?'in':''} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${S.sus?.[id]?.includes(p)?' <b class="cheat">LEFT THE QUIZ</b>':''}${has&&curQ().k==='pic'?' <small>'+esc(S.ans[id][p].tl)+' tiles</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>';
@@ -879,7 +883,7 @@ function renderTV(){
  }
  if(S.screen==='final'){
   const rk=ranked();const pod=[rk[1],rk[0],rk[2]];const hs=[7,10,5];
-  m=`<h1 style="text-align:center;font-size:3em">And the winner of 2026 is\u2026</h1><div class="podium">${pod.map((p,i)=>p?`<div class="pod"><span class="podav">${S.players[p]?.av||''}</span><b>${esc(name(p))}</b><div class="col" style="height:${hs[i]}em">${total(p)}</div></div>`:'').join('')}</div>
+  m=`<h1 style="text-align:center;font-size:3em">And the winner of 2026 is\u2026</h1><div class="podium">${pod.map((p,i)=>p?`<div class="pod"><span class="podav">${avImg(S.players[p]?.av)}</span><b>${esc(name(p))}</b><div class="col" style="height:${hs[i]}em">${total(p)}</div></div>`:'').join('')}</div>
   <div class="ctrl" style="justify-content:center"><span class="hint">Don\u2019t forget the bonus point for the best buzzer object! Add it in Scores.</span><button class="btn ghost" data-a="hub">Back to the hub</button></div>`;
  }
  const ic=TH[k].ic;
@@ -1100,7 +1104,7 @@ if(!SKEYS.includes(P.snd)&&!CKEYS.includes(P.snd)&&P.snd!=='own')P.snd=SKEYS[Mat
 if(!AVS.includes(P.av))P.av=AVS[Math.floor(Math.random()*AVS.length)];
 let picking=false;
 const myAv=()=>(st?.tk||[]).find(x=>x[0]===P.pid)?.[1]||P.av;
-const avGrid=()=>{const tk=new Set((st?.tk||[]).filter(x=>x[0]!==P.pid).map(x=>x[1]));return `<div class="agrid">${AVS.map(a=>`<button class="ab ${P.av===a?'on':''}" data-av="${a}" ${tk.has(a)?'disabled title="Taken"':''}>${a}</button>`).join('')}</div>`};
+const avGrid=()=>{const tk=new Set((st?.tk||[]).filter(x=>x[0]!==P.pid).map(x=>x[1]));return `<div class="agrid">${AVS.map(a=>`<button class="ab ${P.av===a?'on':''}" data-av="${a}" ${tk.has(a)?'disabled title="Taken"':''}>${avImg(a)}</button>`).join('')}</div>`};
 let st=null,pKey='',tOpen=0,myAns={},myVote={};
 function pPresence(extra){if(!room||!P.code)return;room.presence(Object.assign({role:'p',pid:P.pid,name:P.name,snd:P.snd,av:P.av},extra||{})).catch(()=>{})}
 function phonePeers(ch){
@@ -1119,11 +1123,11 @@ function renderPhone(force){
  const grid=()=>`<div class="sgrid">${opts.map(([k,t])=>`<button class="sb ${P.snd===k?'on':''}" data-s="${esc(k)}">${esc(t)}</button>`).join('')}</div>${st?.cs?'<p class="small">\u2605 Host\u2019s special sounds play on the TV when you tap them.</p>':''}<button class="sb rec" id="rec">\u25CF ${ownUrl?'Re-record':'Record'} my own buzzer (3 seconds)</button>${recMsg?`<p class="small">${esc(recMsg)}</p>`:''}`;
  if(!P.name||!P.code){const oc=$('#pcode')?.value??P.code??'',on=$('#pname')?.value??P.name??'';el.innerHTML=`<h2>Join the quiz</h2><p class="small">Enter the room code from the TV, and the name everyone will see.</p><div class="pinp"><input id="pcode" maxlength="8" placeholder="Room code" autocomplete="off" autocapitalize="characters" value="${esc(oc)}" style="text-transform:uppercase;letter-spacing:.15em;font-weight:900"><input id="pname" maxlength="20" placeholder="Your name" autocomplete="nickname" value="${esc(on)}"></div><p class="small" style="margin:4px 0 -4px">Pick your avatar.</p>${avGrid()}<p class="small" style="margin:4px 0 -4px">Pick your buzzer sound. Tap one to hear it.</p>${grid()}<button class="pbig" id="join">Join</button><p class="small"><a href="#" id="back" style="color:#fff">Back</a></p>`;return}
  if(picking){el.innerHTML=`<h2>Your avatar</h2>${avGrid()}<h2 style="margin-top:6px">Your buzzer</h2><p class="small">Tap one to hear it. The TV plays it when you lock in an answer.</p>${grid()}<button class="pbig" id="donePick">Done</button>`;pKey='';return}
- const hd=`<div class="hd"><span>${esc(st?.rt||'Big Fat Family Quiz')}</span><span class="me">${myAv()} ${esc(P.name)} \u00b7 ${myScore()}</span></div>`;
+ const hd=`<div class="hd"><span>${esc(st?.rt||'Big Fat Family Quiz')}</span><span class="me">${avImg(myAv())} ${esc(P.name)} \u00b7 ${myScore()}</span></div>`;
  if(!conn){el.innerHTML=hd+`<div class="pmsg"><b>Connecting\u2026</b>Looking for room <b style="display:inline;font-size:inherit;letter-spacing:.1em">${esc(P.code)}</b>. Make sure the quiz is open on the TV.${PR.lastErr==='peer-unavailable'?'<br><br>Can\u2019t find that room yet. Check the code on the TV.':''}</div><button class="sb" id="chgCode" style="align-self:center">Change room code</button>`;pKey='';return}
- if(!st){el.innerHTML=hd+`<div class="pmsg"><b>You\u2019re in!</b>Waiting for the host to open the quiz on the TV.</div><button class="sb" id="pickSnd" style="align-self:center">${myAv()} Avatar and \u266A ${esc(sndName(P.snd))} \u00b7 change</button>`;pKey='';return}
+ if(!st){el.innerHTML=hd+`<div class="pmsg"><b>You\u2019re in!</b>Waiting for the host to open the quiz on the TV.</div><button class="sb" id="pickSnd" style="align-self:center">${avImg(myAv())} Avatar and \u266A ${esc(sndName(P.snd))} \u00b7 change</button>`;pKey='';return}
  const q=st.q;const key=st.v+'|'+(q?q.id+q.ph+(q.bz||''):'')+'|'+(st.v==='intro'?JSON.stringify([st.fx,st.jk,st.ja]):'')+'|'+(st.v!=='q'?st.s:'');
- if(key===pKey&&!force){const me=el.querySelector('.me');if(me)me.textContent=myAv()+' '+P.name+' \u00b7 '+myScore();if(q&&q.k==='pic'){const tl=$('#ptl');if(tl)tl.textContent=q.tl}return}
+ if(key===pKey&&!force){const me=el.querySelector('.me');if(me)me.innerHTML=avImg(myAv())+' '+esc(P.name)+' \u00b7 '+myScore();if(q&&q.k==='pic'){const tl=$('#ptl');if(tl)tl.textContent=q.tl}return}
  const newQ=q&&q.ph==='open'&&!pKey.includes(q.id+'open');
  pKey=key;
  if(newQ)tOpen=performance.now();
@@ -1157,7 +1161,7 @@ function renderPhone(force){
  } else if(['end','half','final','hub','lobby'].includes(st.v)){
   const mv=myVote[st.rk||''];
   const vote=st.v==='end'&&st.rk?(st.cr?`<div class="pmsg ok"><b>${esc(st.cr[0])}</b>${esc(st.cr[1])}</div>`:`<div class="pmsg" style="border:2px solid var(--acc)"><b style="font-size:22px">Spin the chance wheel?</b><div class="pgrid" style="margin-top:10px"><button class="pb ${mv==='y'?'sel':''}" data-v="y" style="background:var(--C);min-height:64px">Spin it!</button><button class="pb ${mv==='n'?'sel':''}" data-v="n" style="background:var(--A);min-height:64px">Skip</button></div><p class="small" style="margin:10px 0 0">Votes so far: Spin ${esc(st.vt?.[0]??0)} \u00b7 Skip ${esc(st.vt?.[1]??0)}</p></div>`):(st.v==='half'&&st.cr?`<div class="pmsg ok"><b>${esc(st.cr[0])}</b>${esc(st.cr[1])}</div>`:'');
-  b=`<div class="pmsg"><b>${st.v==='final'?'Final scores':st.v==='half'?'Half-time':st.v==='end'?'End of the round':'Eyes on the TV'}</b>${st.v==='lobby'||st.v==='hub'?'The host is choosing what\u2019s next.':''}</div>`+vote+(st.v!=='lobby'?scoreList():'')+`<button class="sb" id="pickSnd" style="align-self:center">${myAv()} Avatar and \u266A ${esc(sndName(P.snd))} \u00b7 change</button>`;
+  b=`<div class="pmsg"><b>${st.v==='final'?'Final scores':st.v==='half'?'Half-time':st.v==='end'?'End of the round':'Eyes on the TV'}</b>${st.v==='lobby'||st.v==='hub'?'The host is choosing what\u2019s next.':''}</div>`+vote+(st.v!=='lobby'?scoreList():'')+`<button class="sb" id="pickSnd" style="align-self:center">${avImg(myAv())} Avatar and \u266A ${esc(sndName(P.snd))} \u00b7 change</button>`;
  }
  el.innerHTML=hd+b;
  if(st.v==='q'&&q&&q.ph==='open'&&q.k!=='pic'){const bar=$('#pbar');if(bar){const d=q.d*1000,left=Math.max(0,d-(performance.now()-tOpen));bar.style.width=(left/d*100)+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`width ${left}ms linear`;bar.style.width='0%'}))}}
