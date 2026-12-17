@@ -181,6 +181,9 @@ input{font:inherit;font-size:16px}
 .plist div{display:flex;justify-content:space-between;background:rgba(255,255,255,.08);padding:10px 14px;border-radius:12px;font-weight:900}
 .plist div.mine{background:var(--acc);color:var(--acci)}
 .small{font-size:14px;color:rgba(255,255,255,.75)}
+#toast{position:fixed;left:50%;top:1.2em;transform:translate(-50%,-200%);background:#D7263D;color:#fff;font:900 min(2.2vw,4vh)/1.2 Nunito,sans-serif;padding:.6em 1.2em;border-radius:.6em;box-shadow:0 .25em 0 rgba(0,0,0,.35);z-index:20;transition:transform .35s}
+#toast.on{transform:translate(-50%,0)}
+.cheat{background:#D7263D;color:#fff;border-radius:.3em;padding:0 .35em;font-size:.8em;font-weight:900}
 .buzz{width:min(64vw,250px);aspect-ratio:1;border-radius:50%;align-self:center;background:var(--A);color:#fff;font-family:'Paytone One';font-size:46px;box-shadow:0 10px 0 #8a1020,0 14px 30px rgba(0,0,0,.4);margin:10px 0}
 .buzz:active{transform:translateY(6px);box-shadow:0 4px 0 #8a1020}
 .buzz:disabled{opacity:.6}
@@ -562,6 +565,7 @@ function hostPeers(ch){
    }
   }
   if(pr.b&&pr.b!==lastBz[pid]){lastBz[pid]=pr.b;if(S.screen==='q'&&q&&q.k==='pic'&&String(pr.b).split('|')[0]===id&&tryBuzz(pid))changed=true}
+  if(pr.away&&S.screen==='q'&&S.phase==='open'&&id){const L=(S.sus||(S.sus={}))[id]||(S.sus[id]=[]);if(!L.includes(pid)){L.push(pid);S.strikes=S.strikes||{};S.strikes[pid]=(S.strikes[pid]||0)+1;changed=true;toast(nm+' left the quiz during this question!');alarm()}}
   if(pr.vt&&S.screen==='end'){const [vr,vv]=String(pr.vt).split('|');if(vr===S.r&&(vv==='y'||vv==='n')){const V=(S.votes||(S.votes={}))[vr]||(S.votes[vr]={});if(V[pid]!==vv){V[pid]=vv;changed=true}}}
   if(pr.j&&S.screen==='intro'&&pr.j===S.r){
    const l=S.jk[S.r]||(S.jk[S.r]=[]);
@@ -670,6 +674,8 @@ async function recordOwn(btn){if(recBusy)return;recBusy=true;
  }catch(e){recMsg='Couldn\u2019t use the microphone. Check you allowed it, then try again.'}
  recBusy=false;renderPhone(true)}
 let recMsg='';
+function toast(m){let t=$('#toast');if(!t){t=document.createElement('div');t.id='toast';document.body.appendChild(t)}t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),5000)}
+function alarm(){const c=ac();if(!c)return;try{[0,.25,.5].forEach(x=>tone(c,{type:'square',f:880,t0:x,d:.12,v:.12}))}catch(e){}}
 /* ----- TV rendering ----- */
 function applyTheme(k){const t=TH[k]||TH.base;const s=document.documentElement.style;s.setProperty('--bg',t.bg);s.setProperty('--title',t.title);s.setProperty('--panel',t.panel);s.setProperty('--acc',t.acc);s.setProperty('--acci',t.acci)}
 const deco=(ic,spots)=>`<div class="deco">${spots.map(([x,y,s])=>`<span style="position:absolute;left:${x}%;top:${y}%;width:${s}em;height:${s}em;opacity:.16;color:#fff">${IC[ic]}</span>`).join('')}</div>`;
@@ -681,7 +687,7 @@ function top(r){
 const lobbyChips=()=>S.order.map(p=>{const pl=S.players[p];return pl.local?`<span class="chip in">${avatar(p)}${esc(name(p))} <small>no phone</small></span>`:`<button class="chip ${online.has(p)?'in':'off'}" data-play="${esc(p)}" title="Play their buzzer">${avatar(p)}${esc(name(p))} <small>\u266A ${esc(pl.snd==='own'?(ownSnd[p]?'Own recording':'Own recording (not arrived)'):sndName(pl.snd))}</small></button>`}).join('')||'<span class="hint">Waiting for phones\u2026</span>';
 function chipsLive(id){
  if(curQ().k==='pic'){const bz=bzS();return S.order.map(p=>{const pl=S.players[p];const st2=bz.cur===p?'in':'';return `<span class="chip ${st2} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${bz.frozen===p?' <small>frozen</small>':''}${bz.cur===p?' <small>buzzed!</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>'}
- return S.order.map(p=>{const has=!!S.ans[id]?.[p];const pl=S.players[p];return `<span class="chip ${has?'in':''} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${has&&curQ().k==='pic'?' <small>'+esc(S.ans[id][p].tl)+' tiles</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>';
+ return S.order.map(p=>{const has=!!S.ans[id]?.[p];const pl=S.players[p];return `<span class="chip ${has?'in':''} ${!pl.local&&!online.has(p)?'off':''}">${avatar(p)}${esc(pl.name)}${S.sus?.[id]?.includes(p)?' <b class="cheat">LEFT THE QUIZ</b>':''}${has&&curQ().k==='pic'?' <small>'+esc(S.ans[id][p].tl)+' tiles</small>':''}</span>`}).join('')||'<span class="hint">No players yet</span>';
 }
 function optsHTML(q,rev){
  const two=q.o.length===2;
@@ -716,7 +722,7 @@ function revealChips(id,q){
  const fast=fastest(id);
  return S.order.map(p=>{const ok=S.ok[id]?.[p];const a=S.ans[id]?.[p];const pt=pts(id,p);
   let said='';if(q.k==='pic'){const lg=(S.bz?.[id]?.log||[]).filter(x=>x[0]===p);said=ok?'got it':lg.length?'wrong guess':'no buzz'}else if(a){said=q.k==='choice'?(q.o.length===2?q.o[a.v].replace(/ [\u25B2\u25BC]/,''):'ABCD'[a.v]):'\u201c'+a.v+'\u201d'}else said='no answer';if(q.k==='pic'&&!a&&!ok){}
-  return `<button class="chip ${ok?'ok':'no'}" data-tog="${esc(p)}" title="Click to change">${ok?'\u2714':'\u2718'} ${esc(name(p))} <small>${esc(said)}${q.k==='pic'&&a?' \u00b7 '+esc(a.tl)+' tiles':''}${p===fast&&q.k==='choice'&&ok?' \u00b7 fastest '+(a.ms/1000).toFixed(1)+'s':''}</small> <b>${pt>0?'+':''}${pt}</b></button>`}).join('')||'<span class="hint">No players</span>';
+  return `<button class="chip ${ok?'ok':'no'}" data-tog="${esc(p)}" title="Click to change">${ok?'\u2714':'\u2718'} ${esc(name(p))} <small>${S.sus?.[id]?.includes(p)?'<b class="cheat">left the quiz</b> ':''}${esc(said)}${q.k==='pic'&&a?' \u00b7 '+esc(a.tl)+' tiles':''}${p===fast&&q.k==='choice'&&ok?' \u00b7 fastest '+(a.ms/1000).toFixed(1)+'s':''}</small> <b>${pt>0?'+':''}${pt}</b></button>`}).join('')||'<span class="hint">No players</span>';
 }
 function boardHTML(withRound){
  const rk=ranked();const max=Math.max(1,...rk.map(total));
@@ -838,7 +844,7 @@ function spin(cv,segs,start,done){
 let ovTab='players';
 const ovSegs=()=>ovTab==='players'?S.order.map(name):FORFEITS;
 function overlayHTML(){
- if(ov==='scores')return `<div class="ov" data-close="1"><div class="card"><h2>Scores</h2>${ranked().map((p,i)=>`<div class="brow" style="grid-template-columns:2em 1fr auto auto"><span>${i+1}</span><span>${esc(name(p))}</span><span class="s">${total(p)}</span><span class="adj"><button data-adj="${esc(p)}" data-d="-1" aria-label="Minus one">\u2212</button><button data-adj="${esc(p)}" data-d="1" aria-label="Plus one">+</button><button data-del="${esc(p)}" aria-label="Remove player">\u00d7</button></span></div>`).join('')||'<p class="hint">No players yet.</p>'}<p class="hint">Use + and \u2212 for bonus points, like the best buzzer object.</p><div class="ctrl"><button class="btn" data-a="closeov">Close</button></div></div></div>`;
+ if(ov==='scores')return `<div class="ov" data-close="1"><div class="card"><h2>Scores</h2>${ranked().map((p,i)=>`<div class="brow" style="grid-template-columns:2em 1fr auto auto"><span>${i+1}</span><span>${esc(name(p))}</span><span class="s">${total(p)}${S.strikes?.[p]?`<small class="cheat" style="display:block;font-family:Nunito;font-size:.45em">left ${S.strikes[p]}\u00d7</small>`:''}</span><span class="adj"><button data-adj="${esc(p)}" data-d="-1" aria-label="Minus one">\u2212</button><button data-adj="${esc(p)}" data-d="1" aria-label="Plus one">+</button><button data-del="${esc(p)}" aria-label="Remove player">\u00d7</button></span></div>`).join('')||'<p class="hint">No players yet.</p>'}<p class="hint">Use + and \u2212 for bonus points, like the best buzzer object.</p><div class="ctrl"><button class="btn" data-a="closeov">Close</button></div></div></div>`;
  if(ov==='wheels')return `<div class="ov" data-close="1"><div class="card" style="text-align:center"><div class="tabs"><button class="${ovTab==='players'?'on':''}" data-tab="players">Player picker</button><button class="${ovTab==='forfeit'?'on':''}" data-tab="forfeit">Forfeit wheel</button></div><canvas id="ocv" width="600" height="600" style="width:16em;height:16em"></canvas><div id="ores" class="fx ${oRes?'':'hide'}" style="margin:.6em auto">${esc(oRes)}</div><div class="ctrl" style="justify-content:center;margin-top:.6em"><button class="btn" data-a="ospin">Spin</button><button class="btn ghost" data-a="closeov">Close</button></div></div></div>`;
  if(ov==='confirmNew')return `<div class="ov"><div class="card"><h2>Start a new game?</h2><p>This clears every score and answer on this computer. Players stay connected.</p><div class="ctrl"><button class="btn" data-a="reallyNew">Yes, start again</button><button class="btn ghost" data-a="closeov">Keep this game</button></div></div></div>`;
  return '';
@@ -993,6 +999,10 @@ function renderPhone(force){
  if(st.v==='q'&&q&&q.ph==='open'&&q.k!=='pic'){const bar=$('#pbar');if(bar){const d=q.d*1000,left=Math.max(0,d-(performance.now()-tOpen));bar.style.width=(left/d*100)+'%';requestAnimationFrame(()=>requestAnimationFrame(()=>{bar.style.transition=`width ${left}ms linear`;bar.style.width='0%'}))}}
 }
 const el2=()=>$('#phone');
+let wasAway=false;
+function setAway(a){if(role!=='player'||!P.name||a===wasAway)return;wasAway=a;pPresence({away:a?1:0})}
+document.addEventListener('visibilitychange',()=>setAway(document.visibilityState==='hidden'));
+addEventListener('pagehide',()=>setAway(true));addEventListener('pageshow',()=>setAway(document.visibilityState==='hidden'));
 $('#phone').addEventListener('click',e=>{
  ac();
  const t=e.target.closest('button,a');if(!t)return;
