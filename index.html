@@ -393,7 +393,7 @@ function applyChance(k,p){const n=x=>name(x);const add=(x,v)=>S.adj[x]=(S.adj[x]
  else if(k==='swap'){const rk=ranked(),i=rk.indexOf(p);if(i<=0)m=n(p)+' is already top, so nothing changes!';else{const ab=rk[i-1],d=total(ab)-total(p);add(p,d);add(ab,-d);m=n(p)+' swaps scores with '+n(ab)+'!'}}
  else if(k==='bottom'){const sc=S.order.map(total),mn=Math.min(...sc),l=S.order.filter(x=>total(x)===mn);l.forEach(x=>add(x,3));m=l.map(n).join(' and ')+' get'+(l.length>1?'':'s')+' 3 points!'}
  else if(k==='all'){S.order.forEach(x=>add(x,1));m='Everyone gets a point!'}
- else if(k==='forfeit'){const f=FORFEITS.filter(x=>x!=='Lucky escape!');m=n(p)+': '+f[Math.floor(Math.random()*f.length)]+'!'}
+ else if(k==='forfeit'){const f=FORF[Math.floor(Math.random()*FORF.length)];m=n(p)+' \u2013 '+f[0]+': '+f[1]}
  else m='Lucky escape: nothing happens!';
  save();return m}
 const chSegs=()=>ch?.stage==='pick'?S.order.map(name):CHANCE.map(c=>c.t);
@@ -403,7 +403,22 @@ function chanceBox(){
  else if(ch.stage==='pick')h+=`<div class="fx"><b>${esc(ch.res.t)}</b>${esc(ch.res.d)}</div><button class="btn" data-a="spinPick">Spin the player picker</button>`;
  else h+=`<div class="fx"><b>${esc(ch.res.t)}</b>${esc(ch.msg)}</div><button class="btn ghost" data-a="chanceAgain">Spin again</button>`;
  return h+'</div>'}
-const FORFEITS=['Sing a verse of a carol','Tell a cracker joke in a Santa voice','Wear tinsel until the end','Speak only in rhyme for a round','Act out a Christmas film','Serve the drinks next round','Compliment the leader','Lucky escape!'];
+const FORF=[
+ ['Take 2 sips','Take two sips of your drink.'],
+ ['Finish your drink','Finish the drink in your hand.'],
+ ['Wrong-hand drinking','Drink only with your wrong hand until the end of the round. Get caught and take a sip.'],
+ ['Toast someone','Make a toast to the player of your choice, then both of you drink.'],
+ ['Drinking buddy','Pick a drinking buddy: every time you drink for the rest of the round, so do they.'],
+ ['Sing a carol','Sing a full verse of a Christmas carol of the group\u2019s choosing.'],
+ ['Do an impression','Do your best impression of another player until someone guesses who it is.'],
+ ['Santa voice','Speak only in a Santa voice until the next question is revealed.'],
+ ['Last photo','Show everyone the last photo in your camera roll. No scrolling!'],
+ ['Act out a film','Act out a Christmas film for 30 seconds. No talking.'],
+ ['10 star jumps','Do 10 star jumps, right now.'],
+ ['Tinsel of shame','Wear tinsel (or a paper crown) for the rest of the quiz.']
+];
+const FORFEITS=FORF.map(f=>f[0]);
+const FDESC=Object.fromEntries(FORF);
 const WC=['#D7263D','#F2C14E','#2E9E5B','#3A86FF','#9B5DE5','#FF8C42','#0E6E6A','#FF5CC8'];
 
 /* ---------- text matching ---------- */
@@ -565,7 +580,7 @@ function hostPeers(ch){
    }
   }
   if(pr.b&&pr.b!==lastBz[pid]){lastBz[pid]=pr.b;if(S.screen==='q'&&q&&q.k==='pic'&&String(pr.b).split('|')[0]===id&&tryBuzz(pid))changed=true}
-  if(pr.away&&S.screen==='q'&&S.phase==='open'&&id){const L=(S.sus||(S.sus={}))[id]||(S.sus[id]=[]);if(!L.includes(pid)){L.push(pid);S.strikes=S.strikes||{};S.strikes[pid]=(S.strikes[pid]||0)+1;changed=true;toast(nm+' left the quiz during this question!');alarm()}}
+  if(pr.away&&S.screen==='q'&&S.phase==='open'&&id){const L=(S.sus||(S.sus={}))[id]||(S.sus[id]=[]);if(!L.includes(pid)){L.push(pid);S.strikes=S.strikes||{};S.strikes[pid]=(S.strikes[pid]||0)+1;S.cheatQ=S.cheatQ||[];if(!S.cheatQ.includes(pid))S.cheatQ.push(pid);changed=true;toast(nm+' left the quiz during this question!');alarm()}}
   if(pr.vt&&S.screen==='end'){const [vr,vv]=String(pr.vt).split('|');if(vr===S.r&&(vv==='y'||vv==='n')){const V=(S.votes||(S.votes={}))[vr]||(S.votes[vr]={});if(V[pid]!==vv){V[pid]=vv;changed=true}}}
   if(pr.j&&S.screen==='intro'&&pr.j===S.r){
    const l=S.jk[S.r]||(S.jk[S.r]=[]);
@@ -779,6 +794,7 @@ function renderTV(){
   m=qBody(r,q,true);
   let notes='';
   if(f?.k==='golden'&&f.g===S.qi)notes+='<span class="note">Golden question! Triple points</span> ';
+  (S.cheatQ||[]).forEach(p=>{if(S.players[p])notes+=`<button class="btn" data-a="cheatSpin" data-p="${esc(p)}" style="background:#D7263D;color:#fff">${esc(name(p))} left the quiz \u2013 spin the forfeit wheel!</button> `});
   if(q.k==='pic')notes+=`<span class="note">${esc(S.picAns[q.pi]||'Say the answer out loud!')}</span> `;
   m+=`${notes?'<div>'+notes+'</div>':''}${q.f?`<div class="fact">${esc(q.f)}</div>`:''}
    <div class="qrow" style="justify-content:space-between;margin-top:auto"><div class="chips">${revealChips(id,q)}</div><div class="ctrl"><span class="hint">Click a name to change its mark</span><button class="btn" data-a="next">${S.qi+1<r.qs.length?'Next question':'End of round'}</button></div></div>`;
@@ -841,11 +857,11 @@ function spin(cv,segs,start,done){
 }
 
 /* ----- overlays ----- */
-let ovTab='players';
+let ovTab='players',oFor=null;
 const ovSegs=()=>ovTab==='players'?S.order.map(name):FORFEITS;
 function overlayHTML(){
  if(ov==='scores')return `<div class="ov" data-close="1"><div class="card"><h2>Scores</h2>${ranked().map((p,i)=>`<div class="brow" style="grid-template-columns:2em 1fr auto auto"><span>${i+1}</span><span>${esc(name(p))}</span><span class="s">${total(p)}${S.strikes?.[p]?`<small class="cheat" style="display:block;font-family:Nunito;font-size:.45em">left ${S.strikes[p]}\u00d7</small>`:''}</span><span class="adj"><button data-adj="${esc(p)}" data-d="-1" aria-label="Minus one">\u2212</button><button data-adj="${esc(p)}" data-d="1" aria-label="Plus one">+</button><button data-del="${esc(p)}" aria-label="Remove player">\u00d7</button></span></div>`).join('')||'<p class="hint">No players yet.</p>'}<p class="hint">Use + and \u2212 for bonus points, like the best buzzer object.</p><div class="ctrl"><button class="btn" data-a="closeov">Close</button></div></div></div>`;
- if(ov==='wheels')return `<div class="ov" data-close="1"><div class="card" style="text-align:center"><div class="tabs"><button class="${ovTab==='players'?'on':''}" data-tab="players">Player picker</button><button class="${ovTab==='forfeit'?'on':''}" data-tab="forfeit">Forfeit wheel</button></div><canvas id="ocv" width="600" height="600" style="width:16em;height:16em"></canvas><div id="ores" class="fx ${oRes?'':'hide'}" style="margin:.6em auto">${esc(oRes)}</div><div class="ctrl" style="justify-content:center;margin-top:.6em"><button class="btn" data-a="ospin">Spin</button><button class="btn ghost" data-a="closeov">Close</button></div></div></div>`;
+ if(ov==='wheels')return `<div class="ov" data-close="1"><div class="card" style="text-align:center"><div class="tabs"><button class="${ovTab==='players'?'on':''}" data-tab="players">Player picker</button><button class="${ovTab==='forfeit'?'on':''}" data-tab="forfeit">Forfeit wheel</button></div>${oFor&&ovTab==='forfeit'?`<h2 style="font-size:1.6em;margin:.2em 0 .4em">Caught leaving the quiz: ${esc(name(oFor))}!</h2>`:''}<canvas id="ocv" width="600" height="600" style="width:min(13em,46vh);height:min(13em,46vh)"></canvas><div id="ores" class="fx ${oRes?'':'hide'}" style="margin:.6em auto">${esc(oRes)}</div>${ovTab==='forfeit'?'<p class="hint">Not drinking? Any drink forfeit can be a soft drink.</p>':''}<div class="ctrl" style="justify-content:center;margin-top:.6em"><button class="btn" data-a="ospin">Spin</button><button class="btn ghost" data-a="closeov">Close</button></div></div></div>`;
  if(ov==='confirmNew')return `<div class="ov"><div class="card"><h2>Start a new game?</h2><p>This clears every score and answer on this computer. Players stay connected.</p><div class="ctrl"><button class="btn" data-a="reallyNew">Yes, start again</button><button class="btn ghost" data-a="closeov">Keep this game</button></div></div></div>`;
  return '';
 }
@@ -881,7 +897,8 @@ $('#tv').addEventListener('click',e=>{
   case 'lobby':ov=null;go('lobby',{r:null});break;
   case 'final':go('final',{r:null});break;
   case 'scores':ov='scores';renderTV();break;
-  case 'wheels':ov='wheels';oRes='';renderTV();break;
+  case 'wheels':ov='wheels';oRes='';oFor=null;renderTV();break;
+  case 'cheatSpin':ov='wheels';ovTab='forfeit';oRes='';oFor=b.dataset.p;renderTV();break;
   case 'closeov':closeOv();break;
   case 'close':closeQ();break;
   case 'right':judge(true);break;
@@ -900,7 +917,7 @@ $('#tv').addEventListener('click',e=>{
   case 'spinPick':{const cv=$('#ccv');if(!S.order.length){ch.stage='done';ch.msg='No players yet!';renderTV();break}cAng=0;drawWheel(cv,S.order.map(name),0);spin(cv,S.order.map(name),cAng,(i,a)=>{cAng=a;ch.stage='done';ch.msg=applyChance(ch.res.k,S.order[i]);save();renderTV()});break}
   case 'chanceAgain':ch=null;cAng=0;renderTV();break;
   case 'spinForfeit':{const cv=$('#wcv');spin(cv,FORFEITS,wAng,(i,a)=>{wAng=a;wRes=FORFEITS[i];const el=$('#wres');if(el){el.textContent=wRes;el.classList.remove('hide')}});break}
-  case 'ospin':{const cv=$('#ocv'),segs=ovSegs();spin(cv,segs,oAng,(i,a)=>{oAng=a;oRes=segs[i];const el=$('#ores');if(el){el.textContent=oRes;el.classList.remove('hide')}});break}
+  case 'ospin':{const cv=$('#ocv'),segs=ovSegs();spin(cv,segs,oAng,(i,a)=>{oAng=a;oRes=ovTab==='forfeit'?segs[i]+': '+(FDESC[segs[i]]||''):segs[i];if(ovTab==='forfeit'&&oFor){S.cheatQ=(S.cheatQ||[]).filter(x=>x!==oFor);save()}const el=$('#ores');if(el){el.textContent=oRes;el.classList.remove('hide')}});break}
  }
 });
 function closeOv(){ov=null;renderTV()}
