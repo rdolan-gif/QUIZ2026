@@ -1021,13 +1021,15 @@ function awardsList(){
  const gv={};Object.values(S.votes||{}).forEach(V=>Object.entries(V).forEach(([p,v])=>{if(v==='y')gv[p]=(gv[p]||0)+1}));const mg=Math.max(0,...S.order.map(p=>gv[p]||0));if(mg>0)A.push({k:'die',t:'Biggest Gambler',d:'Always voted to spin the chance wheel',w:S.order.filter(p=>(gv[p]||0)===mg),stat:mg+' spin vote'+(mg>1?'s':'')});
  return A}
 const joinNames=a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:(a[0]||'');
+const raceShown={};
 function raceHTML(rk){
- const sn=S.snap?.[rk]||{},prev=p=>sn[p]??(total(p)-roundPts(rk,p)),before=[...S.order].sort((a,b)=>prev(b)-prev(a)),after=ranked(),max=Math.max(1,...S.order.map(p=>Math.max(total(p),prev(p))));
- return `<div class="race" id="race" style="height:${S.order.length*2.9}em">${S.order.map(p=>{const bi=before.indexOf(p),ai=after.indexOf(p),gain=total(p)-prev(p);
-  return `<div class="rrow" data-to="${ai}" data-up="${bi-ai}" style="top:${bi*2.9}em;--pc:${S.players[p]?.c||'#555'}"><span class="rpos">${bi+1}</span>${avatar(p).replace('margin-left:-.45em','')}<span class="rnm">${esc(name(p))}</span>${fireB(p)}<span class="rbar"><i style="width:${Math.max(3,prev(p)/max*100)}%" data-w="${Math.max(3,total(p)/max*100)}"></i></span>${gain?`<span class="rgain">${gain>0?'+':''}${gain}</span>`:''}<span class="rs" data-from="${prev(p)}" data-to="${total(p)}">${prev(p)}</span></div>`}).join('')}</div>`}
-function runRace(){const el=$('#race');if(!el||el.dataset.ran)return;el.dataset.ran=1;
- setTimeout(()=>{el.querySelectorAll('.rrow').forEach(r=>{r.style.top=(+r.dataset.to*2.9)+'em';r.querySelector('.rpos').textContent=+r.dataset.to+1;const i=r.querySelector('.rbar i');i.style.width=i.dataset.w+'%';if(+r.dataset.up>0)r.classList.add('climb');if(+r.dataset.up<0)r.classList.add('drop');r.classList.add('go')});
-  const t0=performance.now();const sc=[...el.querySelectorAll('.rs')];const step=t=>{const k=Math.min(1,(t-t0)/1300);sc.forEach(x=>{const a=+x.dataset.from,b=+x.dataset.to;x.textContent=Math.round(a+(b-a)*k)});if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);wTick()},1100)}
+ const sn=S.snap?.[rk]||{},base=p=>sn[p]??(total(p)-roundPts(rk,p)),from=p=>raceShown[rk]?.[p]??base(p);
+ const still=S.order.every(p=>from(p)===total(p)),before=[...S.order].sort((a,b)=>from(b)-from(a)),after=ranked(),max=Math.max(1,...S.order.map(p=>Math.max(total(p),from(p))));
+ return `<div class="race" id="race" data-rk="${rk}" ${still?'data-ran="1" data-done="1"':''} style="height:${S.order.length*2.9}em">${S.order.map(p=>{const bi=still?after.indexOf(p):before.indexOf(p),ai=after.indexOf(p),gain=total(p)-base(p),fv=still?total(p):from(p);
+  return `<div class="rrow ${still?'go':''}" data-to="${ai}" data-up="${bi-ai}" style="top:${bi*2.9}em;--pc:${S.players[p]?.c||'#555'}"><span class="rpos">${bi+1}</span>${avatar(p).replace('margin-left:-.45em','')}<span class="rnm">${esc(name(p))}</span>${fireB(p)}<span class="rbar"><i style="width:${Math.max(3,fv/max*100)}%" data-w="${Math.max(3,total(p)/max*100)}"></i></span>${gain?`<span class="rgain">${gain>0?'+':''}${gain}</span>`:''}<span class="rs" data-from="${fv}" data-to="${total(p)}">${fv}</span></div>`}).join('')}</div>`}
+function runRace(){const el=$('#race');if(!el||el.dataset.ran)return;el.dataset.ran=1;const rk=el.dataset.rk,first=!raceShown[rk];
+ setTimeout(()=>{if(!el.isConnected)return;el.querySelectorAll('.rrow').forEach(r=>{r.style.top=(+r.dataset.to*2.9)+'em';r.querySelector('.rpos').textContent=+r.dataset.to+1;const i=r.querySelector('.rbar i');i.style.width=i.dataset.w+'%';if(+r.dataset.up>0)r.classList.add('climb');if(+r.dataset.up<0)r.classList.add('drop');r.classList.add('go')});
+  const t0=performance.now();const sc=[...el.querySelectorAll('.rs')];const step=t=>{const k=Math.min(1,(t-t0)/1300);sc.forEach(x=>{const a=+x.dataset.from,b=+x.dataset.to;x.textContent=Math.round(a+(b-a)*k)});if(k<1)requestAnimationFrame(step);else{raceShown[rk]=Object.fromEntries([...el.querySelectorAll('.rs')].map((x,i)=>[S.order[i],+x.dataset.to]));el.dataset.done=1;if(S.order.some(p=>raceShown[rk][p]!==total(p)))renderTV()}};requestAnimationFrame(step);wTick()},first?1100:300)}
 let txLast='';
 function txType(prev,nx){
  const [pv,pr]=prev.split('|'),[nv,nr]=nx.split('|');
@@ -1156,7 +1158,7 @@ function renderTVNow(){
   <div class="ctrl" style="justify-content:center;position:relative;z-index:3">${fin===0&&!finDrum?'<span class="hint">Add the best buzzer bonus point in Scores before you reveal!</span>':''}${btn}<button class="btn ghost" data-a="hub">Back to the hub</button></div></div>`;
  }
  const ic=TH[k].ic;
- const ak=S.screen+'|'+S.r+'|'+S.qi;const fresh=ak!==lastAnim;lastAnim=ak;const keepRace=!fresh?$('#race'):null;
+ const ak=S.screen+'|'+S.r+'|'+S.qi;const fresh=ak!==lastAnim;lastAnim=ak;const kr=$('#race'),keepRace=!fresh&&kr&&kr.dataset.ran&&!kr.dataset.done?kr:null;
  setSnow(S.screen==='lobby'||S.screen==='final'||(r&&r.key==='r1'&&S.screen!=='hub'));
  tv.innerHTML=top(['lobby','hub','final','half','walk','bvote','awards'].includes(S.screen)?null:r)+`<div class="main${fresh?' anim':''}">${m}</div>`+(S.screen==='intro'||S.screen==='lobby'?deco(ic,[[4,82,2.6],[12,88,1.4],[20,80,1.9],[55,86,1.5],[63,80,2.4],[90,84,1.6],[94,12,1.4]]):'')+`<div id="xch" class="${fresh?'anim':''}">${xcHTML()}</div>`+overlayHTML();
  if(fresh&&S.screen==='reveal'){const id=curId();if(S.order.some(p=>S.ok[id]?.[p]))setTimeout(()=>confetti(80),700)}
