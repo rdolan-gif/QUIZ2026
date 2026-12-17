@@ -896,7 +896,9 @@ function boardHTML(withRound){
 
 let pendingRender=false,hostSetup=false;
 let finDrum=false,finPopT=0,finPopI=-1;
-function finInfo(){const rk=ranked(),steps=Math.min(3,rk.length),place=[],joint=[];rk.forEach((p,i)=>{const t=total(p);if(i&&t===total(rk[i-1])){place[i]=place[i-1];joint[i]=joint[i-1]=true}else place[i]=i+1});return{rk,steps,place,joint}}
+function finInfo(){const rk=ranked(),np=Math.min(3,rk.length),place=[],joint=[];rk.forEach((p,i)=>{const t=total(p);if(i&&t===total(rk[i-1])){place[i]=place[i-1];joint[i]=joint[i-1]=true}else place[i]=i+1});
+ const grp=[];for(let i=0;i<np;i++){const g=grp.find(g=>g.pl===place[i]);if(g)g.ix.push(i);else grp.push({pl:place[i],ix:[i]})}grp.reverse();const gi=[];grp.forEach((g,k)=>g.ix.forEach(i=>gi[i]=k));
+ return{rk,steps:grp.length,np,place,joint,grp,gi}}
 function drumroll(d){const c=ac();if(!c)return;try{const n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++){const t=i/c.sampleRate,k=i/n,rate=18+10*k;x[i]=(Math.random()*2-1)*(.25+.75*k*k)*(.5+.5*Math.abs(Math.sin(Math.PI*rate*t)))}
  const src=c.createBufferSource(),lp=c.createBiquadFilter(),g=c.createGain();src.buffer=b;lp.type='lowpass';lp.frequency.value=1700;g.gain.value=.55;src.connect(lp).connect(g).connect(c.destination);src.start()}catch(e){}}
 function crash(big){const c=ac();if(!c)return;try{const d=big?2.2:1.2,n=Math.floor(c.sampleRate*d),b=c.createBuffer(1,n,c.sampleRate),x=b.getChannelData(0);for(let i=0;i<n;i++)x[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.4);
@@ -908,7 +910,7 @@ function smallTada(){const c=ac();if(!c)return;[[523,0,.12],[784,.14,.5]].forEac
 function fireworks(){confetti(220);setTimeout(()=>confetti(160),700);setTimeout(()=>confetti(200,true),1400);setTimeout(()=>confetti(160),2300)}
 function finStep(){if(finDrum||S.screen!=='final')return;const F=finInfo(),fin=S.fin||0;if(fin>=F.steps)return;const last=fin===F.steps-1,d=last?4:2.2;
  finDrum=true;drumroll(d);renderTV();
- setTimeout(()=>{finDrum=false;S.fin=fin+1;finPopI=F.steps-S.fin;finPopT=Date.now();save();renderTV();
+ setTimeout(()=>{finDrum=false;S.fin=fin+1;finPopI=fin;finPopT=Date.now();save();renderTV();
   if(last){crash(true);bigFanfare();fireworks()}else{crash(false);smallTada();confetti(70)}},d*1000)}
 let txLast='';
 function txType(prev,nx){
@@ -997,17 +999,18 @@ function renderTVNow(){
  if(S.screen==='final'){
   const F=finInfo(),fin=S.fin||0,pop=Date.now()-finPopT<120?finPopI:-1;
   const GIFT=['Gold','Frankincense','Myrrh'],MET=['gold','silver','bronze'],ORD=['1st','2nd','3rd'];
-  const vis=[1,0,2].filter(i=>i<F.steps);
-  const shown=i=>i>=F.steps-fin;
-  const done=fin>=F.steps,w=F.rk[0];
-  const title=done?`<h1 class="fintitle won"><span>${esc(name(w))}</span> wins 2026!</h1>`:`<h1 class="fintitle ${finDrum?'drum':''}">${fin===0?'And the winner of 2026 is\u2026':fin===F.steps-1?'And the winner is\u2026':'In '+ORD[F.steps-fin-1]+' place\u2026'}</h1>`;
+  const vis=[1,0,2].filter(i=>i<F.np);
+  const shown=i=>F.gi[i]<fin,nxg=F.grp[fin],nxl=nxg?(nxg.ix.length>1?'joint ':'')+ORD[nxg.pl-1]:'';
+  const wins=F.rk.filter((p,i)=>F.place[i]===1),wn=(a=>a.length>1?a.slice(0,-1).join(', ')+' and '+a[a.length-1]:a[0])(wins.map(p=>esc(name(p))));
+  const done=fin>=F.steps;
+  const title=done?`<h1 class="fintitle won" style="${wins.length>1?'font-size:'+(wins.length>2?2:2.4)+'em':''}"><span>${wn}</span> ${wins.length>1?'share':'wins'} 2026!</h1>`:`<h1 class="fintitle ${finDrum?'drum':''}">${fin===0&&!finDrum?'And the winner of 2026 is\u2026':nxg.pl===1?(nxg.ix.length>1?'And the joint winners are\u2026':'And the winner is\u2026'):'In '+nxl+' place\u2026'}</h1>`;
   const pods=vis.map(i=>{const p=F.rk[i],pl=F.place[i],sh=shown(i);
-   return `<div class="pod2 i${i} ${MET[pl-1]||'bronze'} ${sh?'shown':''} ${pop===i?'pop':''} ${finDrum&&i===F.steps-fin-1?'next':''}">
+   return `<div class="pod2 i${i} ${MET[pl-1]||'bronze'} ${sh?'shown':''} ${pop===F.gi[i]?'pop':''} ${finDrum&&F.gi[i]===fin?'next':''}">
     ${i===0&&sh?'<div class="rays"></div>':''}
     <div class="who">${sh?`${pl===1?'<img class="trophy" src="av/trophy.webp" alt="">':`<img class="medal" src="av/m${pl}.webp" alt="">`}<span class="podav">${avImg(S.players[p]?.av)}</span><b>${esc(name(p))}</b><span class="pts">${total(p)} pts</span>`:'<span class="mystery">?</span>'}</div>
-    <div class="col2"><span class="plc">${F.joint[i]?'=':''}${pl}</span><span class="gift">${GIFT[pl-1]||'Myrrh'}</span><i class="shine"></i></div></div>`}).join('');
+    <div class="col2"><span class="plc">${pl}</span><span class="gift">${F.joint[i]?'Joint ':''}${GIFT[pl-1]||'Myrrh'}</span><i class="shine"></i></div></div>`}).join('');
   const rest=done&&F.rk.length>3?`<div class="restrow">${F.rk.slice(3).map((p,j)=>`<span class="restc">${F.place[j+3]}th ${avImg(S.players[p]?.av)} ${esc(name(p))} <b>${total(p)}</b></span>`).join('')}</div>`:'';
-  const btn=done?`<button class="btn" data-a="finagain">Fireworks again!</button>`:`<button class="btn" data-a="finstep" ${finDrum?'disabled':''}>${finDrum?'Drumroll\u2026':fin===F.steps-1?'Reveal the winner':'Reveal '+ORD[F.steps-fin-1]+' place'}</button>`;
+  const btn=done?`<button class="btn" data-a="finagain">Fireworks again!</button>`:`<button class="btn" data-a="finstep" ${finDrum?'disabled':''}>${finDrum?'Drumroll\u2026':nxg.pl===1?(nxg.ix.length>1?'Reveal the joint winners':'Reveal the winner'):'Reveal '+nxl+' place'}</button>`;
   m=`<div class="finale ${done?'done':''} ${finDrum?'drumming':''}"><div class="beam l"></div><div class="beam r"></div>${title}<div class="podium2">${pods}</div>${rest}
   <div class="ctrl" style="justify-content:center;position:relative;z-index:3">${fin===0&&!finDrum?'<span class="hint">Add the best buzzer bonus point in Scores before you reveal!</span>':''}${btn}<button class="btn ghost" data-a="hub">Back to the hub</button></div></div>`;
  }
