@@ -145,16 +145,16 @@ input{font:inherit;font-size:16px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.75s;mix-blend-mode:normal}
 html[data-tx=iris]::view-transition-old(root){animation:txShrink .8s cubic-bezier(.6,0,.3,1) both}
 html[data-tx=iris]::view-transition-new(root){animation:txIris .85s cubic-bezier(.7,0,.2,1) both}
-@keyframes txIris{from{clip-path:circle(0% at 50% 55%);filter:brightness(1.8)}60%{filter:brightness(1.15)}to{clip-path:circle(75% at 50% 55%);filter:none}}
-@keyframes txShrink{to{transform:scale(.86) rotate(-2deg);filter:brightness(.35) blur(5px)}}
+@keyframes txIris{from{clip-path:circle(0% at 50% 55%)}to{clip-path:circle(75% at 50% 55%)}}
+@keyframes txShrink{to{transform:scale(.88);opacity:.25}}
 html[data-tx=slide]::view-transition-old(root){animation:txOutL .55s cubic-bezier(.6,0,.4,1) both}
 html[data-tx=slide]::view-transition-new(root){animation:txInR .6s cubic-bezier(.2,.9,.3,1.05) both}
 @keyframes txOutL{to{transform:translateX(-35%) scale(.92);opacity:0}}
 @keyframes txInR{from{transform:translateX(60%) scale(.95);opacity:0}}
-html[data-tx=zoom]::view-transition-old(root){animation:txBlur .45s ease both}
-html[data-tx=zoom]::view-transition-new(root){animation:txPunch .55s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes txBlur{to{opacity:0;filter:blur(10px) brightness(1.6);transform:scale(1.04)}}
-@keyframes txPunch{from{opacity:0;transform:scale(1.18)}}
+html[data-tx=zoom]::view-transition-old(root){animation:txBlur .3s ease both}
+html[data-tx=zoom]::view-transition-new(root){animation:txPunch .4s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes txBlur{to{opacity:0}}
+@keyframes txPunch{from{opacity:0;transform:scale(1.06)}}
 html[data-tx=rise]::view-transition-old(root){animation:txUp .55s cubic-bezier(.6,0,.4,1) both}
 html[data-tx=rise]::view-transition-new(root){animation:txFromDown .65s cubic-bezier(.2,.9,.3,1) both}
 @keyframes txUp{to{transform:translateY(-25%);opacity:0}}
@@ -162,11 +162,11 @@ html[data-tx=rise]::view-transition-new(root){animation:txFromDown .65s cubic-be
 html[data-tx=wipe]::view-transition-old(root){animation:txDim .7s ease both}
 html[data-tx=wipe]::view-transition-new(root){animation:txWipe .7s cubic-bezier(.7,0,.25,1) both}
 @keyframes txWipe{from{clip-path:polygon(0 0,0 0,-25% 100%,-25% 100%)}to{clip-path:polygon(0 0,125% 0,100% 100%,-25% 100%)}}
-@keyframes txDim{to{filter:brightness(.5);transform:translateX(6%)}}
+@keyframes txDim{to{opacity:.4;transform:translateX(6%)}}
 html[data-tx=doors]::view-transition-old(root){animation:txDim2 .8s ease both}
 html[data-tx=doors]::view-transition-new(root){animation:txDoors .8s cubic-bezier(.7,0,.25,1) both}
 @keyframes txDoors{from{clip-path:inset(0 50% 0 50%)}to{clip-path:inset(0 0 0 0)}}
-@keyframes txDim2{to{filter:brightness(.35) blur(3px);transform:scale(.95)}}
+@keyframes txDim2{to{opacity:.3;transform:scale(.95)}}
 
 .top .lab{font-family:Bungee,Nunito,sans-serif;letter-spacing:.06em}
 .xmas{font-family:'Mountains of Christmas','Luckiest Guy',serif!important;font-weight:700!important;letter-spacing:0!important;font-size:3.6em!important}
@@ -275,7 +275,8 @@ html[data-tx=doors]::view-transition-new(root){animation:txDoors .8s cubic-bezie
 .note{background:var(--acc);color:var(--acci);font-weight:900;border-radius:.5em;padding:.4em .8em;display:inline-block;font-size:.85em}
 .stage{flex:1;display:flex;gap:1.4em;min-height:0}
 .frame{flex:1;position:relative;border-radius:.6em;overflow:hidden;background:rgba(255,255,255,.08);min-height:0}
-.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.frame.fit{flex:none;height:100%;aspect-ratio:var(--ar);max-width:calc(100% - 13em);margin:0 auto}
 .tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(4,1fr)}
 .tiles i{border:.12em solid rgba(0,0,0,.35);transition:opacity .5s}
 .tiles i.gone{opacity:0}
@@ -471,12 +472,12 @@ const TH={
 const mc=(q,o,a,f,x={})=>Object.assign({k:'choice',y:'abcd',q,o,a,f},x);
 const hl=(q,num,a,ans,f,x={})=>Object.assign({k:'choice',y:'hl',q,num,o:['Higher \u25B2','Lower \u25BC'],a:a==='higher'?0:1,ans,f},x);
 const rf=(q,a,f)=>({k:'choice',y:'rf',q,o:['Real','Fake'],a:a==='real'?0:1,f});
-const ly=(song,lines,ans)=>({k:'text',song,q:lines,ans,f:'The next line is \u201c'+ans+'\u201d.',t:30});
+const ly=(song,lines,ans)=>({k:'text',song,q:lines,ans,f:'The next line is \u201c'+ans+'\u201d.',t:20});
 const pic=i=>({k:'pic',pi:i});
 const tx=(q,ans,f,x={})=>Object.assign({k:'text',plain:1,q,ans,f},x);
 
 const ROUNDS=[
-{key:'r1',n:1,title:'The Christmas Round',sub:'Eight festive questions to warm up. Answer on your phone before the bar runs out.',t:20,qs:[
+{key:'r1',n:1,title:'The Christmas Round',sub:'Eight festive questions to warm up. Answer on your phone before the bar runs out.',t:12,qs:[
  mc('In \u201cThe Twelve Days of Christmas\u201d, how many lords are a-leaping?',['Eight','Nine','Ten','Eleven'],2,'Ten lords a-leaping. Add up every gift in the song and you get 364 \u2013 almost one for each day of the year.'),
  mc('Which country sends the giant Christmas tree in London\u2019s Trafalgar Square every year?',['Sweden','Norway','Denmark','Finland'],1,'Norway. Oslo has sent a tree every year since 1947 to thank Britain for its help during the Second World War.'),
  mc('Which of these reindeer was NOT in the original 1823 poem \u201cA Visit from St. Nicholas\u201d?',['Comet','Cupid','Blitzen','Rudolph'],3,'Rudolph. He first appeared in 1939, in a booklet given away by an American department store.'),
@@ -486,7 +487,7 @@ const ROUNDS=[
  mc('How many points or sides does a snowflake usually have?',['Four','Five','Six','Eight'],2,'Six. Water molecules freeze into a hexagonal pattern, so snowflakes grow six arms.'),
  mc('Prince Albert helped make Christmas trees popular in Britain. Which country did the tradition come from?',['Germany','Austria','Russia','Switzerland'],0,'Germany. A picture of Victoria and Albert\u2019s family tree in the 1840s made it the fashion.')
 ]},
-{key:'r2',n:2,title:'What the Hell Happened?',sub:'2026, month by month \u2013 then a quick-fire round of Real or Fake headlines.',t:20,wheel:true,qs:[
+{key:'r2',n:2,title:'What the Hell Happened?',sub:'2026, month by month \u2013 then a quick-fire round of Real or Fake headlines.',t:12,wheel:true,qs:[
  mc('US forces captured the president of which country and flew him to New York to face charges?',['Cuba','Venezuela','Nicaragua','Colombia'],1,'Venezuela. Nicol\u00e1s Maduro and his wife pleaded not guilty to drug and weapons charges in a New York court.',{mo:'January'}),
  mc('Punch, a baby monkey at a zoo in Japan, carried a cuddly toy everywhere. What animal was the toy?',['A gorilla','A giraffe','An orangutan','A teddy bear'],2,'An orangutan from IKEA. Fans nicknamed it \u201cOran-mama\u201d, and the toys sold out in several countries.',{mo:'February'}),
  mc('Which film won Best Animated Feature at the Oscars, with its song \u201cGolden\u201d becoming the first K-pop song to win an Oscar?',['Zootopia 2','KPop Demon Hunters','Elio','Arco'],1,'KPop Demon Hunters. On the same night, Jessie Buckley became the first Irish winner of Best Actress, for Hamnet.',{mo:'March'}),
@@ -504,7 +505,7 @@ const ROUNDS=[
  rf('Two horses board Detroit city bus as \u201cservice animals\u201d; drivers sent for retraining','real','REAL. The driver let them on for a video in November, and the city announced extra training for its drivers.'),
  rf('Elf on the Shelf banned from primary schools after parents complain of \u201csurveillance\u201d','fake','FAKE. The elves remain free to keep watch this Christmas.')
 ]},
-{key:'r3',n:3,title:'The Music Round',sub:'Finish the carols by typing the next line, then four questions on the year in music.',t:20,qs:[
+{key:'r3',n:3,title:'The Music Round',sub:'Finish the carols by typing the next line, then four questions on the year in music.',t:12,qs:[
  ly('Jingle Bells \u2013 James Lord Pierpont (1857)','Dashing through the snow\nIn a one-horse open sleigh\nO\u2019er the fields we go\u2026','Laughing all the way'),
  ly('Good King Wenceslas \u2013 traditional carol (1853)','Good King Wenceslas looked out\nOn the feast of Stephen\nWhen the snow lay round about\u2026','Deep and crisp and even'),
  ly('God Rest Ye Merry, Gentlemen \u2013 traditional carol','God rest ye merry, gentlemen\nLet nothing you dismay\nRemember Christ our Saviour\u2026','Was born on Christmas Day'),
@@ -514,7 +515,7 @@ const ROUNDS=[
  mc('\u201cDai Dai\u201d, the official 2026 World Cup song, was by Shakira and which other artist?',['Bad Bunny','Stormzy','Burna Boy','Drake'],2,'Burna Boy.'),
  mc('Raye\u2019s \u201cWhere Is My Husband!\u201d sold over a million in 2026, but one artist\u2019s song was even bigger. Whose?',['Taylor Swift','Sabrina Carpenter','Lola Young','Olivia Dean'],3,'Olivia Dean, with \u201cMan I Need\u201d. What a year she\u2019s had.')
 ]},
-{key:'r4',n:4,title:'The Generation Game',sub:'Sport and entertainment from 2026, with something for every generation. Each question says who it\u2019s aimed at, so there are no excuses!',t:20,wheel:true,qs:[
+{key:'r4',n:4,title:'Sports and Entertainment',sub:'Sport and entertainment from 2026, with something for every generation. Each question says who it\u2019s aimed at, so there are no excuses!',t:12,wheel:true,qs:[
  mc('Which country won the World Cup in July?',['Argentina','England','France','Spain'],3,'Spain! They beat Argentina 1\u20130 after extra time in New Jersey \u2013 Ferran Torres scored in the 106th minute.',{mo:'For everyone'}),
  mc('Who headlined the Super Bowl half-time show in February?',['Taylor Swift','Beyonc\u00e9','Bad Bunny','Drake'],2,'Bad Bunny \u2013 the Puerto Rican superstar also made history at the Grammys this year.',{mo:'For the Gen Z lot'}),
  hl('In the World Cup final, Argentina\u2019s goalkeeper Emiliano Mart\u00ednez made HIGHER or LOWER than\u2026','7 saves','higher','10 saves','Higher! His 10 saves were the most ever made in a World Cup final \u2013 and they still lost.',{mo:'For the Gen X dads'}),
@@ -524,18 +525,18 @@ const ROUNDS=[
  mc('Alan Carr\u2019s win on which show was voted the BAFTA TV moment of the year?',['Strictly Come Dancing','The Celebrity Traitors','Taskmaster','Gladiators'],1,'The Celebrity Traitors \u2013 he won the 2026 BAFTA for Memorable Moment.',{mo:'For the Gen X lot'}),
  mc('Which former England captain was crowned King of the Jungle on I\u2019m a Celebrity this month?',['Wayne Rooney','Peter Crouch','David Beckham','Gary Neville'],0,'Wayne Rooney, beating Chloe Burrows in the final. He now has bragging rights over Coleen, who came second in 2024.',{mo:'For everyone'})
 ]},
-{key:'r5',n:5,title:'The Logic Ladder',sub:'Wordplay and number puzzles: no general knowledge needed, just a clear head. They get harder as you climb, and so do the points.',t:25,qs:[
- mc('Which word can go in front of all of these?\n___WORM  \u00b7  ___MARK  \u00b7  ___CASE  \u00b7  ___KEEPER',['EAR','SHOP','BOOK','SUIT'],2,'BOOK: bookworm, bookmark, bookcase, bookkeeper. EAR works for worm and mark, SHOP for keeper and SUIT for case, but only BOOK fits all four.',{p:1,t:25}),
- mc('Which of these festive words has an insect hiding inside it?',['MISTLETOE','STOCKING','PANTOMIME','SNOWMAN'],2,'PANTOMIME \u2013 there\u2019s an ANT in it.',{p:1,t:25}),
- mc('If the day after tomorrow is Sunday, what day was the day before yesterday?',['Tuesday','Wednesday','Thursday','Friday'],1,'Wednesday. Today is Friday, so yesterday was Thursday.',{p:1,t:25}),
- tx('Which word gets SHORTER when you add two letters to it? Type your answer.','SHORT','SHORT \u2013 add E and R and it becomes \u201cshorter\u201d. Bonus brains: SHORE (add T and R) and SORER (add H and T) also work, so they score too.',{p:2,t:30,exact:1,alt:['SHORE','SORER']}),
- mc('Each of four brothers has one sister. How many children are in the family?',['4','5','6','8'],1,'Five. The brothers all share the same sister.',{p:2,t:25}),
- mc('Which of these words contains all five vowels: A, E, I, O and U?',['AUDITION','ORNAMENT','EDUCATION','CHRISTMAS'],2,'EDUCATION. Audition has no E, and ornament has no I or U.',{p:2,t:30}),
- mc('Put the seven days of the week in alphabetical order. Which one comes last?',['Sunday','Tuesday','Thursday','Wednesday'],3,'Wednesday. W comes after S and T, so it beats Saturday, Sunday, Thursday and Tuesday.',{p:3,t:40}),
- mc('What comes next?\n1, 11, 21, 1211, 111221, \u2026',['312211','1112221','122211','221131'],0,'312211. Each line describes the one before: 111221 is \u201cthree 1s, two 2s, one 1\u201d.',{p:3,t:45})
+{key:'r5',n:5,title:'The Logic Ladder',sub:'Wordplay and number puzzles: no general knowledge needed, just a clear head. They get harder as you climb, and so do the points.',t:18,qs:[
+ mc('Which word can go in front of all of these?\n___WORM  \u00b7  ___MARK  \u00b7  ___CASE  \u00b7  ___KEEPER',['EAR','SHOP','BOOK','SUIT'],2,'BOOK: bookworm, bookmark, bookcase, bookkeeper. EAR works for worm and mark, SHOP for keeper and SUIT for case, but only BOOK fits all four.',{p:1,t:18}),
+ mc('Which of these festive words has an insect hiding inside it?',['MISTLETOE','STOCKING','PANTOMIME','SNOWMAN'],2,'PANTOMIME \u2013 there\u2019s an ANT in it.',{p:1,t:18}),
+ mc('If the day after tomorrow is Sunday, what day was the day before yesterday?',['Tuesday','Wednesday','Thursday','Friday'],1,'Wednesday. Today is Friday, so yesterday was Thursday.',{p:1,t:18}),
+ tx('Which word gets SHORTER when you add two letters to it? Type your answer.','SHORT','SHORT \u2013 add E and R and it becomes \u201cshorter\u201d. Bonus brains: SHORE (add T and R) and SORER (add H and T) also work, so they score too.',{p:2,t:22,exact:1,alt:['SHORE','SORER']}),
+ mc('Each of four brothers has one sister. How many children are in the family?',['4','5','6','8'],1,'Five. The brothers all share the same sister.',{p:2,t:18}),
+ mc('Which of these words contains all five vowels: A, E, I, O and U?',['AUDITION','ORNAMENT','EDUCATION','CHRISTMAS'],2,'EDUCATION. Audition has no E, and ornament has no I or U.',{p:2,t:20}),
+ mc('Put the seven days of the week in alphabetical order. Which one comes last?',['Sunday','Tuesday','Thursday','Wednesday'],3,'Wednesday. W comes after S and T, so it beats Saturday, Sunday, Thursday and Tuesday.',{p:3,t:28}),
+ mc('What comes next?\n1, 11, 21, 1211, 111221, \u2026',['312211','1112221','122211','221131'],0,'312211. Each line describes the one before: 111221 is \u201cthree 1s, two 2s, one 1\u201d.',{p:3,t:30})
 ]},
 {key:'r6',n:6,title:'The Picture Tile Round',sub:'Tiles disappear one at a time. Hit your buzzer as soon as you know who it is and say your answer out loud. The earlier you get it right, the more points. Get it wrong and you\u2019re frozen until someone else has a go.',t:0,qs:[pic(0),pic(1),pic(2),pic(3)]},
-{key:'r7',n:7,title:'Fastest Finger First',sub:'Ten seconds a question. The fastest correct answer scores 2 points, any other correct answer scores 1. Your first tap is final!',t:10,wheel:true,ff:true,qs:[
+{key:'r7',n:7,title:'Fastest Finger First',sub:'Eight seconds a question. The fastest correct answer scores 2 points, any other correct answer scores 1. Your first tap is final!',t:8,wheel:true,ff:true,qs:[
  mc('Which planet has the most known moons?',['Jupiter','Saturn','Uranus','Neptune'],1,'Saturn, with well over 200 confirmed moons.'),
  mc('In which year did the Titanic sink?',['1910','1912','1914','1916'],1,'1912, on its first voyage.'),
  mc('What is the smallest country in the world?',['Monaco','San Marino','Vatican City','Liechtenstein'],2,'Vatican City, at less than half a square kilometre.'),
@@ -550,7 +551,7 @@ const RUN=['r1','r2','r3','half','r4','r5','r6','r7'];
 const R=k=>ROUNDS.find(r=>r.key===k);
 const qid=(rk,i)=>rk+'-'+i;
 const parseQ=id=>{const [rk,i]=String(id).split('-');const r=R(rk);return r?{r,i:+i,q:r.qs[+i]}:null};
-const dur=(r,q)=>q.t||r.t||20;
+const dur=(r,q)=>q.t||r.t||12;
 
 const FX=[
  {k:'double',t:'Double points',d:'Every correct answer this round counts twice.'},
@@ -563,7 +564,7 @@ const FX=[
  {k:'phew',t:'Phew!',d:'No twist this time.'}
 ];
 const NOFX={r1:['joker'],r6:['speed'],r7:['speed']};
-const fxFor=r=>FX.filter(f=>!(NOFX[r.key]||[]).includes(f.k));
+const fxFor=r=>{const base=FX.filter(f=>!(NOFX[r.key]||[]).includes(f.k));const used=new Set(Object.entries(S?.fx||{}).filter(([k,v])=>k!==r.key&&v?.k).map(([k,v])=>v.k));const left=base.filter(f=>!used.has(f.k));return left.length>=2?left:base};
 const CHANCE=[
  {k:'p2',t:'+2 points',d:'Spin the player picker to see who gets 2 bonus points.',pick:1},
  {k:'steal',t:'Steal 2 from the leader',d:'Spin the player picker. They pinch 2 points from whoever is top.',pick:1},
@@ -817,7 +818,7 @@ function hostPeers(ch){
  }
  const onChanged=[...now].join()!==[...online].join();online=now;
  if(S.screen==='lobby'&&(changed||onChanged)){if(changed)save();const c=$('#lobbyChips');if(c&&!ov){c.innerHTML=lobbyChips();return}}
- if(changed){save();renderTV()}else if(onChanged)renderTV();
+ if(changed){save();renderTV();allInCheck()}else if(onChanged)renderTV();
 }
 
 /* ----- flow ----- */
@@ -832,6 +833,9 @@ function openQ(i){
  if(q.k==='pic'){S.tiles=16;S.torder=shuffle([...Array(16).keys()])}
  save();renderTV();
 }
+const picAR={};function picLoaded(i,im){if(!im.naturalWidth)return;const ar=im.naturalWidth+'/'+im.naturalHeight;const fr=im.parentNode;if(picAR[i]!==ar){picAR[i]=ar}fr.style.setProperty('--ar',ar);fr.classList.add('fit')}
+let allInT=0;
+function allInCheck(){const q=curQ(),id=curId();if(S.screen!=='q'||S.phase!=='open'||!q||q.k==='pic')return;const ph=S.order.filter(p=>!S.players[p]?.local&&online.has(p));if(!ph.length||!ph.every(p=>S.ans[id]?.[p]))return;clearTimeout(allInT);allInT=setTimeout(()=>{if(curId()===id&&S.phase==='open'){closeQ();timesUp()}},1500)}
 function closeQ(){if(S.screen!=='q'||S.phase!=='open')return;S.phase='closed';S.auto=false;save();renderTV()}
 function reveal(){
  const id=curId(),q=curQ();
@@ -965,7 +969,7 @@ function qBody(r,q,rev){
  else if(q.k==='text')h+=`<div class="lyric">${rev?'<span style="color:var(--acc)">'+esc(q.ans)+'</span>':esc(q.q)}</div>`;
  if(q.k==='pic'){
   const url=pics[q.pi];
-  h+=`<div class="stage"><div class="frame">${url?`<img src="${url}" alt="">`:`<div class="loadpic"><div><div class="qtext">No picture loaded for this question</div><p class="hint">Choose one now. It stays on this computer.</p><label class="btn" style="display:inline-block">Choose picture<input type="file" accept="image/*" data-pic="${q.pi}" class="hide"></label></div></div>`}
+  h+=`<div class="stage"><div class="frame ${url&&picAR[q.pi]?'fit':''}" style="${picAR[q.pi]?'--ar:'+picAR[q.pi]:''}">${url?`<img src="${url}" alt="" onload="picLoaded(${q.pi},this)">`:`<div class="loadpic"><div><div class="qtext">No picture loaded for this question</div><p class="hint">Choose one now. It stays on this computer.</p><label class="btn" style="display:inline-block">Choose picture<input type="file" accept="image/*" data-pic="${q.pi}" class="hide"></label></div></div>`}
   <div class="tiles" id="tilegrid">${[...Array(16)].map((_,k)=>`<i style="background:${WC[(k*3+Math.floor(k/4))%8]}"></i>`).join('')}</div></div>
   <div class="ladder" id="ladder"><small class="hint">Points</small>${[5,4,3,2,1].map(n=>`<div>${n}</div>`).join('')}<small class="hint" style="font-family:Nunito"><span id="tilesLeft">${S.tiles}</span> tiles left</small></div></div>`;
  }
@@ -1155,7 +1159,7 @@ function renderTVNow(){
  const ak=S.screen+'|'+S.r+'|'+S.qi;const fresh=ak!==lastAnim;lastAnim=ak;const keepRace=!fresh?$('#race'):null;
  setSnow(S.screen==='lobby'||S.screen==='final'||(r&&r.key==='r1'&&S.screen!=='hub'));
  tv.innerHTML=top(['lobby','hub','final','half','walk','bvote','awards'].includes(S.screen)?null:r)+`<div class="main${fresh?' anim':''}">${m}</div>`+(S.screen==='intro'||S.screen==='lobby'?deco(ic,[[4,82,2.6],[12,88,1.4],[20,80,1.9],[55,86,1.5],[63,80,2.4],[90,84,1.6],[94,12,1.4]]):'')+`<div id="xch" class="${fresh?'anim':''}">${xcHTML()}</div>`+overlayHTML();
- if(fresh&&S.screen==='reveal'){const id=curId();if(S.order.some(p=>S.ok[id]?.[p]))setTimeout(()=>confetti(110),250)}
+ if(fresh&&S.screen==='reveal'){const id=curId();if(S.order.some(p=>S.ok[id]?.[p]))setTimeout(()=>confetti(80),700)}
  
  if(keepRace&&$('#race'))$('#race').replaceWith(keepRace);
  if(S.screen==='end')runRace();
