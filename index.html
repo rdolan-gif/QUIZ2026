@@ -739,7 +739,7 @@ function revealChips(id,q){
  const fast=fastest(id);
  return S.order.map(p=>{const ok=S.ok[id]?.[p];const a=S.ans[id]?.[p];const pt=pts(id,p);
   let said='';if(q.k==='pic'){const lg=(S.bz?.[id]?.log||[]).filter(x=>x[0]===p);said=ok?'got it':lg.length?'wrong guess':'no buzz'}else if(a){said=q.k==='choice'?(q.o.length===2?q.o[a.v].replace(/ [\u25B2\u25BC]/,''):'ABCD'[a.v]):'\u201c'+a.v+'\u201d'}else said='no answer';if(q.k==='pic'&&!a&&!ok){}
-  return `<button class="chip ${ok?'ok':'no'}" data-tog="${esc(p)}" title="Click to change">${ok?'\u2714':'\u2718'} ${esc(name(p))} <small>${S.sus?.[id]?.includes(p)?'<b class="cheat">left the quiz</b> ':''}${esc(said)}${q.k==='pic'&&a?' \u00b7 '+esc(a.tl)+' tiles':''}${p===fast&&q.k==='choice'&&ok?' \u00b7 fastest '+(a.ms/1000).toFixed(1)+'s':''}</small> <b>${pt>0?'+':''}${pt}</b></button>`}).join('')||'<span class="hint">No players</span>';
+  return `<button class="chip ${ok?'ok':'no'}" data-tog="${esc(p)}" title="Click to change">${ok?'\u2714':'\u2718'} ${esc(name(p))} <small>${S.sus?.[id]?.includes(p)?'<b class="cheat">left the quiz</b> ':''}${esc(said)}${q.k==='pic'&&a?' \u00b7 '+esc(a.tl)+' tiles':''}${p===fast&&q.k==='choice'&&ok&&(curR().ff||S.fx[curR().key]?.k==='speed')?' \u00b7 fastest '+(a.ms/1000).toFixed(1)+'s':''}</small> <b>${pt>0?'+':''}${pt}</b></button>`}).join('')||'<span class="hint">No players</span>';
 }
 function boardHTML(withRound){
  const rk=ranked();const max=Math.max(1,...rk.map(total));
