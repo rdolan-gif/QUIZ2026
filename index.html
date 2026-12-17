@@ -649,7 +649,12 @@ const PFX='bffq2026-';
 const CODEC='ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 const newCode=()=>Array.from({length:5},()=>CODEC[Math.floor(Math.random()*CODEC.length)]).join('');
 const cleanCode=c=>String(c||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8);
-const peerOpts=()=>{const q=new URLSearchParams(location.search).get('ps');if(!q)return{};const[host,port]=q.split(':');return{host,port:+port||9000,path:'/',secure:false}};
+/* relay servers: STUN finds a direct route; TURN relays when phones are on mobile data or another network */
+const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'},
+ {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},
+ {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
+let extraIce=[];
+const peerOpts=()=>{const q=new URLSearchParams(location.search).get('ps');const cfg={config:{iceServers:[...extraIce,...ICE]}};if(!q)return cfg;const[host,port]=q.split(':');return{...cfg,host,port:+port||9000,path:'/',secure:false}};
 const PR={peer:null,me:Object.freeze({}),others:new Map(),conns:new Map(),hostConn:null,ph:[],chh:[],mh:[],connected:false,mode:null,code:null,tries:0,lastHost:0,lastErr:null,
  list(){const L=[{peer:'me',kind:'viewer',sameTab:true,isMe:true,presence:this.me,updatedAt:Date.now()}];for(const[id,o]of this.others)L.push({peer:id,kind:'viewer',sameTab:false,isMe:false,presence:o.p,updatedAt:o.t});return Object.freeze(L)},
  fire(){const peers=this.list();this.ph.forEach(h=>{try{h({peers,joined:[],left:[],updated:[]})}catch(e){console.error(e)}})},
@@ -683,8 +688,9 @@ const PR={peer:null,me:Object.freeze({}),others:new Map(),conns:new Map(),hostCo
   p.on('error',e=>{this.lastErr=e.type;if(e.type==='peer-unavailable'){this.setC(false);setTimeout(()=>this.connectHost(),3000)}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.setC(false);setTimeout(()=>{if(this.peer===p){this.peer=null;this.openPlayer()}},3000)}if(role==='player')renderPhone(true)});
  },
  connectHost(){const p=this.peer;if(!p||!p.open||!this.code)return;try{this.hostConn&&this.hostConn.close()}catch(e){}
-  const c=p.connect(PFX+this.code,{reliable:true});this.hostConn=c;
-  c.on('open',()=>{if(this.hostConn!==c)return;this.lastErr=null;this.lastHost=Date.now();this.setC(true);this.send(c,{t:'p',p:this.me});this.mh.forEach(h=>h({t:'open'}))});
+  const c=p.connect(PFX+this.code,{reliable:true});this.hostConn=c;this.linkTries=(this.linkTries||0)+1;
+  clearTimeout(this.linkT);this.linkT=setTimeout(()=>{if(this.hostConn===c&&!c.open){this.lastErr='ice';if(role==='player')renderPhone(true);try{c.close()}catch(e){}this.hostConn=null;this.connectHost()}},12000);
+  c.on('open',()=>{if(this.hostConn!==c)return;clearTimeout(this.linkT);this.linkTries=0;this.lastErr=null;this.lastHost=Date.now();this.setC(true);this.send(c,{t:'p',p:this.me});this.mh.forEach(h=>h({t:'open'}))});
   c.on('data',d=>{if(this.hostConn!==c)return;this.lastHost=Date.now();if(d&&d.t==='p'){this.others.set('host',{p:Object.freeze(d.p||{}),t:Date.now()});this.fire()}});
   c.on('close',()=>{if(this.hostConn!==c)return;this.setC(false);this.others.delete('host');this.fire();setTimeout(()=>{if(this.hostConn===c)this.connectHost()},2500)});
  }
@@ -1368,7 +1374,7 @@ function renderPhone(force){
  if(!P.name||!P.code){const oc=$('#pcode')?.value??P.code??'',on=$('#pname')?.value??P.name??'';el.innerHTML=`<h2>Join the quiz</h2><p class="small">Enter the room code from the TV, and the name everyone will see.</p><div class="pinp"><input id="pcode" maxlength="8" placeholder="Room code" autocomplete="off" autocapitalize="characters" value="${esc(oc)}" style="text-transform:uppercase;letter-spacing:.15em;font-weight:900"><input id="pname" maxlength="20" placeholder="Your name" autocomplete="nickname" value="${esc(on)}"></div><p class="small" style="margin:4px 0 -4px">Pick your avatar.</p>${avGrid()}<p class="small" style="margin:4px 0 -4px">Pick your buzzer sound. Tap one to hear it.</p>${grid()}<button class="pbig" id="join">Join</button><p class="small"><a href="#" id="back" style="color:#fff">Back</a></p>`;return}
  if(picking){el.innerHTML=`<h2>Your avatar</h2>${avGrid()}<h2 style="margin-top:6px">Your buzzer</h2><p class="small">Tap one to hear it. The TV plays it when you lock in an answer.</p>${grid()}<button class="pbig" id="donePick">Done</button>`;pKey='';return}
  const hd=`<div class="hd"><span>${esc(st?.rt||'Big Fat Family Quiz')}</span><span class="me">${avImg(myAv())} ${esc(P.name)} \u00b7 ${myScore()}</span></div>`;
- if(!conn){el.innerHTML=hd+`<div class="pmsg"><b>Connecting\u2026</b>Looking for room <b style="display:inline;font-size:inherit;letter-spacing:.1em">${esc(P.code)}</b>. Make sure the quiz is open on the TV.${PR.lastErr==='peer-unavailable'?'<br><br>Can\u2019t find that room yet. Check the code on the TV.':''}</div><button class="sb" id="chgCode" style="align-self:center">Change room code</button>`;pKey='';return}
+ if(!conn){el.innerHTML=hd+`<div class="pmsg"><b>Connecting\u2026</b>Looking for room <b style="display:inline;font-size:inherit;letter-spacing:.1em">${esc(P.code)}</b>. Make sure the quiz is open on the TV.${PR.lastErr==='peer-unavailable'?'<br><br>Can\u2019t find that room yet. Check the code on the TV.':''}${PR.lastErr==='ice'?`<br><br><b style="display:inline;font-size:inherit">Found the room, but can\u2019t link up yet</b> (try ${PR.linkTries||1}). Still trying\u2026<br><br>If this keeps happening, switch your phone between Wi-Fi and mobile data, or join the same Wi-Fi as the TV.`:''}${PR.lastErr&&!['ice','peer-unavailable','lib'].includes(PR.lastErr)?'<br><br>Having trouble reaching the connection service. Check your phone has internet.':''}</div><button class="sb" id="chgCode" style="align-self:center">Change room code</button>`;pKey='';return}
  if(!st){el.innerHTML=hd+`<div class="pmsg"><b>You\u2019re in!</b>Waiting for the host to open the quiz on the TV.</div><button class="sb" id="pickSnd" style="align-self:center">${avImg(myAv())} Avatar and \u266A ${esc(sndName(P.snd))} \u00b7 change</button>`;pKey='';return}
  const q=st.q;const key=st.v+'|'+(q?q.id+q.ph+(q.bz||''):'')+'|'+(st.v==='intro'?JSON.stringify([st.fx,st.jk,st.ja]):'')+'|'+(st.v!=='q'?st.s:'');
  if(key===pKey&&!force){const me=el.querySelector('.me');if(me)me.innerHTML=avImg(myAv())+' '+esc(P.name)+' \u00b7 '+myScore();if(q&&q.k==='pic'){const tl=$('#ptl');if(tl)tl.textContent=q.tl}return}
