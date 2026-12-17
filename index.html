@@ -654,6 +654,12 @@ const ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302'
  {urls:['turn:openrelay.metered.ca:80','turn:openrelay.metered.ca:443','turn:openrelay.metered.ca:443?transport=tcp','turns:openrelay.metered.ca:443?transport=tcp'],username:'openrelayproject',credential:'openrelayproject'},
  {urls:['turn:eu-0.turn.peerjs.com:3478','turn:us-0.turn.peerjs.com:3478'],username:'peerjs',credential:'peerjsp'}];
 let extraIce=[];
+/* backup relay: public MQTT brokers over secure websockets, used when a phone can't link directly */
+const MQ_LIB='https://cdn.jsdelivr.net/npm/mqtt@5.18.0/dist/mqtt.min.js';
+let mqLoad=null;const loadMq=()=>mqLoad||(mqLoad=new Promise((ok,no)=>{if(window.mqtt)return ok();const sc=document.createElement('script');sc.src=MQ_LIB;sc.onload=()=>ok();sc.onerror=()=>{mqLoad=null;no()};document.head.appendChild(sc)}));
+const mqUrls=()=>{const q=new URLSearchParams(location.search).get('mq');return q?[q]:['wss://broker.hivemq.com:8884/mqtt','wss://broker.emqx.io:8084/mqtt','wss://test.mosquitto.org:8081']};
+const b64e=buf=>{const u=new Uint8Array(buf);let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode.apply(null,u.subarray(i,i+32768));return btoa(s)};
+const b64d=t=>{const s=atob(t),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u.buffer};
 const peerOpts=()=>{const q=new URLSearchParams(location.search).get('ps');const cfg={config:{iceServers:[...extraIce,...ICE]}};if(!q)return cfg;const[host,port]=q.split(':');return{...cfg,host,port:+port||9000,path:'/',secure:false}};
 const PR={peer:null,me:Object.freeze({}),others:new Map(),conns:new Map(),hostConn:null,ph:[],chh:[],mh:[],connected:false,mode:null,code:null,tries:0,lastHost:0,lastErr:null,
  list(){const L=[{peer:'me',kind:'viewer',sameTab:true,isMe:true,presence:this.me,updatedAt:Date.now()}];for(const[id,o]of this.others)L.push({peer:id,kind:'viewer',sameTab:false,isMe:false,presence:o.p,updatedAt:o.t});return Object.freeze(L)},
@@ -661,13 +667,33 @@ const PR={peer:null,me:Object.freeze({}),others:new Map(),conns:new Map(),hostCo
  setC(c){if(this.connected===c)return;this.connected=c;this.chh.forEach(h=>{try{h(c)}catch(e){console.error(e)}})},
  send(c,m){try{if(c&&c.open)c.send(m)}catch(e){}},
  presence(patch){const m=Object.assign({},this.me);for(const k in patch){if(patch[k]===null)delete m[k];else m[k]=patch[k]}this.me=Object.freeze(m);
-  if(this.mode==='host')for(const c of this.conns.values())this.send(c,{t:'p',p:this.me});else this.send(this.hostConn,{t:'p',p:this.me});return Promise.resolve()},
- sendData(m){if(this.mode==='player')this.send(this.hostConn,m)},
+  if(this.mode==='host'){for(const c of this.conns.values())this.send(c,{t:'p',p:this.me});this.mqPubHost()}else if(this.relay)this.mqPub();else this.send(this.hostConn,{t:'p',p:this.me});return Promise.resolve()},
+ sendData(m){if(this.mode!=='player')return;if(this.relay){const d=Object.assign({},m,{n:rid()});if(d.b){d.b64=b64e(d.b);delete d.b}const j=JSON.stringify(d);(this.mqc||[]).forEach(c=>{if(c.connected)c.publish(this.mqBase()+'d/'+this.mqId,j)})}else this.send(this.hostConn,m)},
+ mqBase(){return 'bffq26/'+this.code+'/'},
+ mqOpen(onMsg,will){return mqUrls().map(u=>{try{const c=mqtt.connect(u,Object.assign({clientId:'bfq'+rid()+rid(),reconnectPeriod:3000,connectTimeout:8000,keepalive:20,clean:true},will?{will}:{}));c.on('message',(t,b)=>{try{onMsg(t,b)}catch(e){console.error(e)}});c.on('error',()=>{});return c}catch(e){return null}}).filter(Boolean)},
+ mqHost(){loadMq().then(()=>{if(this.mqc)return;const B=this.mqBase(),seen=new Set();
+  this.mqc=this.mqOpen((t,b)=>{if(!t.startsWith(B))return;const m=t.slice(B.length);let d;try{d=JSON.parse(b.toString())}catch(e){return}
+   if(m.startsWith('p/')){const id='m:'+m.slice(2);if(!d||d.gone){if(this.others.delete(id))this.fire();return}const was=this.others.get(id);this.others.set(id,{p:Object.freeze(d),t:Date.now(),relay:1});if(!was||JSON.stringify(was.p)!==JSON.stringify(d))this.fire();if(!was)this.mqPubHost(true)}
+   else if(m.startsWith('d/')){if(!d||seen.has(d.n))return;seen.add(d.n);if(d.b64){d.b=b64d(d.b64);delete d.b64}this.mh.forEach(h=>{try{h(d,'m:'+m.slice(2))}catch(e){console.error(e)}})}});
+  this.mqc.forEach(c=>c.on('connect',()=>{c.subscribe([B+'p/+',B+'d/+']);this.mqPubHost(true)}));
+  setInterval(()=>{this.mqPubHost(true);const now=Date.now();let ch=false;for(const[id,o]of this.others)if(o.relay&&now-o.t>15000){this.others.delete(id);ch=true}if(ch)this.fire()},4000);
+ }).catch(()=>setTimeout(()=>this.mqHost(),5000))},
+ mqPubHost(now){if(!this.mqc)return;clearTimeout(this.mqT);const go=()=>{const j=JSON.stringify(this.me);this.mqc.forEach(c=>{if(c.connected)c.publish(this.mqBase()+'h',j)})};if(now)go();else this.mqT=setTimeout(go,120)},
+ mqPlayer(){if(this.mqc||this.mode!=='player'||this.via==='p2p')return;this.mqc=[];loadMq().then(()=>{if(this.via==='p2p'){this.mqc=null;return}const B=this.mqBase();this.mqId=this.mqId||rid()+rid();
+  this.mqc=this.mqOpen((t,b)=>{if(t!==B+'h'||this.via==='p2p')return;let d;try{d=JSON.parse(b.toString())}catch(e){return}
+   if(!this.relay){this.relay=true;this.via='relay';clearTimeout(this.linkT);const hc=this.hostConn;this.hostConn=null;try{hc&&hc.close()}catch(e){}}
+   this.lastHost=Date.now();this.lastErr=null;this.others.set('host',{p:Object.freeze(d),t:Date.now()});this.setC(true);this.fire();if(!this.mqSent){this.mqSent=true;this.mqPub(true);this.mh.forEach(h=>{try{h({t:'open'})}catch(e){}})}},
+   {topic:B+'p/'+this.mqId,payload:JSON.stringify({gone:1}),qos:0,retain:false});
+  this.mqc.forEach(c=>c.on('connect',()=>{c.subscribe(B+'h');this.mqPub(true)}));
+  this.mqHB=setInterval(()=>this.mqPub(true),4000);
+ }).catch(()=>{this.mqc=null;setTimeout(()=>this.mqPlayer(),5000)})},
+ mqPub(now){if(!this.mqc||!this.mqc.length)return;clearTimeout(this.mqT);const go=()=>{const j=JSON.stringify(this.me);this.mqc.forEach(c=>{if(c.connected)c.publish(this.mqBase()+'p/'+this.mqId,j)})};if(now)go();else this.mqT=setTimeout(go,120)},
+ mqStop(){clearInterval(this.mqHB);(this.mqc||[]).forEach(c=>{try{c.end(true)}catch(e){}});this.mqc=null},
  peers(){return this.list()},
  onPeers(h){this.ph.push(h);setTimeout(()=>this.fire(),0);return()=>{}},
  onConnection(h){this.chh.push(h);setTimeout(()=>h(this.connected),0);return()=>{}},
  onMsg(h){this.mh.push(h)},
- startHost(code){this.mode='host';this.code=code;this.openHost();setInterval(()=>{if(this.mode==='host')for(const c of this.conns.values())this.send(c,{t:'p',p:this.me})},4000)},
+ startHost(code){this.mode='host';this.code=code;this.openHost();this.mqHost();setInterval(()=>{if(this.mode==='host')for(const c of this.conns.values())this.send(c,{t:'p',p:this.me})},4000)},
  openHost(){if(typeof Peer==='undefined'){this.lastErr='lib';setTimeout(()=>this.openHost(),2000);return}
   try{this.peer&&this.peer.destroy()}catch(e){}
   const p=this.peer=new Peer(PFX+this.code,peerOpts());
@@ -678,19 +704,19 @@ const PR={peer:null,me:Object.freeze({}),others:new Map(),conns:new Map(),hostCo
   p.on('disconnected',()=>{this.setC(false);setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},1500)});
   p.on('error',e=>{this.lastErr=e.type;if(['unavailable-id','network','server-error','socket-error','socket-closed'].includes(e.type)){this.setC(false);this.tries++;setTimeout(()=>{if(this.peer===p)this.openHost()},Math.min(10000,2000*this.tries))}});
  },
- startPlayer(code){const changed=this.code!==code;this.mode='player';this.code=code;if(changed)this.others.clear();if(!this.timer)this.timer=setInterval(()=>{if(this.mode==='player'&&this.connected&&Date.now()-this.lastHost>15000){this.setC(false);this.connectHost()}},5000);this.openPlayer()},
+ startPlayer(code){const changed=this.code!==code;this.mode='player';this.code=code;if(changed){this.others.clear();this.mqStop();this.relay=false;this.via=null;this.mqSent=false}clearTimeout(this.fbT);this.fbT=setTimeout(()=>{if(!this.connected)this.mqPlayer()},6000);if(!this.timer)this.timer=setInterval(()=>{if(this.mode==='player'&&this.connected&&Date.now()-this.lastHost>15000){this.setC(false);if(!this.relay)this.connectHost()}},5000);this.openPlayer()},
  openPlayer(){if(typeof Peer==='undefined'){this.lastErr='lib';setTimeout(()=>this.openPlayer(),2000);return}
   if(this.peer&&!this.peer.destroyed&&this.peer.open){this.connectHost();return}
   try{this.peer&&this.peer.destroy()}catch(e){}
   const p=this.peer=new Peer(peerOpts());
   p.on('open',()=>this.connectHost());
   p.on('disconnected',()=>{setTimeout(()=>{try{if(!p.destroyed)p.reconnect()}catch(e){}},1500)});
-  p.on('error',e=>{this.lastErr=e.type;if(e.type==='peer-unavailable'){this.setC(false);setTimeout(()=>this.connectHost(),3000)}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){this.setC(false);setTimeout(()=>{if(this.peer===p){this.peer=null;this.openPlayer()}},3000)}if(role==='player')renderPhone(true)});
+  p.on('error',e=>{this.lastErr=e.type;if(e.type==='peer-unavailable'){this.setC(false);setTimeout(()=>this.connectHost(),3000)}else if(['network','server-error','socket-error','socket-closed'].includes(e.type)){if(!this.relay)this.setC(false);this.mqPlayer();setTimeout(()=>{if(this.peer===p&&!this.relay){this.peer=null;this.openPlayer()}},3000)}if(role==='player')renderPhone(true)});
  },
- connectHost(){const p=this.peer;if(!p||!p.open||!this.code)return;try{this.hostConn&&this.hostConn.close()}catch(e){}
+ connectHost(){const p=this.peer;if(this.relay||!p||!p.open||!this.code)return;try{this.hostConn&&this.hostConn.close()}catch(e){}
   const c=p.connect(PFX+this.code,{reliable:true});this.hostConn=c;this.linkTries=(this.linkTries||0)+1;
-  clearTimeout(this.linkT);this.linkT=setTimeout(()=>{if(this.hostConn===c&&!c.open){this.lastErr='ice';if(role==='player')renderPhone(true);try{c.close()}catch(e){}this.hostConn=null;this.connectHost()}},12000);
-  c.on('open',()=>{if(this.hostConn!==c)return;clearTimeout(this.linkT);this.linkTries=0;this.lastErr=null;this.lastHost=Date.now();this.setC(true);this.send(c,{t:'p',p:this.me});this.mh.forEach(h=>h({t:'open'}))});
+  clearTimeout(this.linkT);this.linkT=setTimeout(()=>{if(this.hostConn===c&&!c.open){this.lastErr='ice';this.mqPlayer();if(role==='player')renderPhone(true);try{c.close()}catch(e){}this.hostConn=null;this.connectHost()}},12000);
+  c.on('open',()=>{if(this.hostConn!==c||this.relay)return;clearTimeout(this.linkT);this.via='p2p';if(this.mqc)this.mqStop();this.linkTries=0;this.lastErr=null;this.lastHost=Date.now();this.setC(true);this.send(c,{t:'p',p:this.me});this.mh.forEach(h=>h({t:'open'}))});
   c.on('data',d=>{if(this.hostConn!==c)return;this.lastHost=Date.now();if(d&&d.t==='p'){this.others.set('host',{p:Object.freeze(d.p||{}),t:Date.now()});this.fire()}});
   c.on('close',()=>{if(this.hostConn!==c)return;this.setC(false);this.others.delete('host');this.fire();setTimeout(()=>{if(this.hostConn===c)this.connectHost()},2500)});
  }
@@ -1374,7 +1400,7 @@ function renderPhone(force){
  if(!P.name||!P.code){const oc=$('#pcode')?.value??P.code??'',on=$('#pname')?.value??P.name??'';el.innerHTML=`<h2>Join the quiz</h2><p class="small">Enter the room code from the TV, and the name everyone will see.</p><div class="pinp"><input id="pcode" maxlength="8" placeholder="Room code" autocomplete="off" autocapitalize="characters" value="${esc(oc)}" style="text-transform:uppercase;letter-spacing:.15em;font-weight:900"><input id="pname" maxlength="20" placeholder="Your name" autocomplete="nickname" value="${esc(on)}"></div><p class="small" style="margin:4px 0 -4px">Pick your avatar.</p>${avGrid()}<p class="small" style="margin:4px 0 -4px">Pick your buzzer sound. Tap one to hear it.</p>${grid()}<button class="pbig" id="join">Join</button><p class="small"><a href="#" id="back" style="color:#fff">Back</a></p>`;return}
  if(picking){el.innerHTML=`<h2>Your avatar</h2>${avGrid()}<h2 style="margin-top:6px">Your buzzer</h2><p class="small">Tap one to hear it. The TV plays it when you lock in an answer.</p>${grid()}<button class="pbig" id="donePick">Done</button>`;pKey='';return}
  const hd=`<div class="hd"><span>${esc(st?.rt||'Big Fat Family Quiz')}</span><span class="me">${avImg(myAv())} ${esc(P.name)} \u00b7 ${myScore()}</span></div>`;
- if(!conn){el.innerHTML=hd+`<div class="pmsg"><b>Connecting\u2026</b>Looking for room <b style="display:inline;font-size:inherit;letter-spacing:.1em">${esc(P.code)}</b>. Make sure the quiz is open on the TV.${PR.lastErr==='peer-unavailable'?'<br><br>Can\u2019t find that room yet. Check the code on the TV.':''}${PR.lastErr==='ice'?`<br><br><b style="display:inline;font-size:inherit">Found the room, but can\u2019t link up yet</b> (try ${PR.linkTries||1}). Still trying\u2026<br><br>If this keeps happening, switch your phone between Wi-Fi and mobile data, or join the same Wi-Fi as the TV.`:''}${PR.lastErr&&!['ice','peer-unavailable','lib'].includes(PR.lastErr)?'<br><br>Having trouble reaching the connection service. Check your phone has internet.':''}</div><button class="sb" id="chgCode" style="align-self:center">Change room code</button>`;pKey='';return}
+ if(!conn){el.innerHTML=hd+`<div class="pmsg"><b>Connecting\u2026</b>Looking for room <b style="display:inline;font-size:inherit;letter-spacing:.1em">${esc(P.code)}</b>. Make sure the quiz is open on the TV.${PR.lastErr==='peer-unavailable'?'<br><br>Can\u2019t find that room yet. Check the code on the TV.':''}${PR.lastErr==='ice'?`<br><br><b style="display:inline;font-size:inherit">Found the room, but can\u2019t link up yet</b> (try ${PR.linkTries||1}). Switching to the backup route\u2026<br><br>If this keeps happening, switch your phone between Wi-Fi and mobile data, or join the same Wi-Fi as the TV.`:''}${PR.lastErr&&!['ice','peer-unavailable','lib'].includes(PR.lastErr)?'<br><br>Having trouble reaching the connection service. Check your phone has internet.':''}</div><button class="sb" id="chgCode" style="align-self:center">Change room code</button>`;pKey='';return}
  if(!st){el.innerHTML=hd+`<div class="pmsg"><b>You\u2019re in!</b>Waiting for the host to open the quiz on the TV.</div><button class="sb" id="pickSnd" style="align-self:center">${avImg(myAv())} Avatar and \u266A ${esc(sndName(P.snd))} \u00b7 change</button>`;pKey='';return}
  const q=st.q;const key=st.v+'|'+(q?q.id+q.ph+(q.bz||''):'')+'|'+(st.v==='intro'?JSON.stringify([st.fx,st.jk,st.ja]):'')+'|'+(st.v!=='q'?st.s:'');
  if(key===pKey&&!force){const me=el.querySelector('.me');if(me)me.innerHTML=avImg(myAv())+' '+esc(P.name)+' \u00b7 '+myScore();if(q&&q.k==='pic'){const tl=$('#ptl');if(tl)tl.textContent=q.tl}return}
